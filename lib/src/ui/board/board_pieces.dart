@@ -60,11 +60,10 @@ class _BoardPiecesState extends State<BoardPieces> {
 
   @override
   void didUpdateWidget(covariant BoardPieces oldWidget) {
-    // This prevents the animation from repeating in cases where it shouldn't,
-    // e.g. if the board is rotated. It would also be possible to do this with
-    // collection's ListEquality or something but this seems efficient.
+    // Only animate when the board position actually changes (not on orientation
+    // flips or selection updates) and not immediately after a drag.
     animate =
-        oldWidget.state.board.join() != widget.state.board.join() && !afterDrag;
+        !listEquals(oldWidget.state.board, widget.state.board) && !afterDrag;
     afterDrag = false;
     super.didUpdateWidget(oldWidget);
   }
