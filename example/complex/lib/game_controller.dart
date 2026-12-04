@@ -8,8 +8,8 @@ import 'package:squares/squares.dart';
 import 'package:squares_complex/game_config.dart';
 import 'package:square_bishop/square_bishop.dart';
 
-class GameController extends Cubit<GameState> {
-  GameController() : super(GameState.initial());
+class GameController() extends Cubit<GameState> {
+  this : super(.initial());
   bishop.Game? game;
   bishop.Engine? engine;
   int humanPlayer = Squares.white;
@@ -28,19 +28,19 @@ class GameController extends Cubit<GameState> {
 
     bool canMove =
         game!.turn == humanPlayer || opponentType == OpponentType.human;
-    List<bishop.Move> _moves =
+    List<bishop.Move> bishopMoves =
         canMove ? game!.generateLegalMoves() : game!.generatePremoves();
     List<Move> moves = [];
-    for (bishop.Move move in _moves) {
+    for (bishop.Move move in bishopMoves) {
       moves.add(convertBishopMove(move));
     }
     BoardState board = game!.boardState(state.board.orientation);
-    PlayState _state = game!.gameOver
-        ? PlayState.finished
-        : (canMove ? PlayState.ourTurn : PlayState.theirTurn);
+    PlayState playState = game!.gameOver
+        ? .finished
+        : (canMove ? .ourTurn : .theirTurn);
     emit(
       GameState(
-        state: _state,
+        state: playState,
         thinking: thinking,
         size: size,
         board: board,
@@ -139,32 +139,22 @@ Future<bishop.EngineResult> engineSearch(bishop.Game game) async {
       .search(timeLimit: 1000, timeBuffer: 500);
 }
 
-class GameState extends Equatable {
-  final PlayState state;
-  final BoardSize size;
-  final BoardState board;
-  final List<Move> moves;
-  final List<List<String>> hands;
-  final bool thinking;
-  final List<Move> history;
-  final bishop.GameResult? result;
+class const GameState({
+  required final PlayState state,
+  required final BoardSize size,
+  required final BoardState board,
+  required final List<Move> moves,
+  final List<List<String>> hands = const [[], []],
+  final bool thinking = false,
+  final List<Move> history = const [],
+  final bishop.GameResult? result,
+}) extends Equatable {
+  bool get canMove => state == .ourTurn;
 
-  bool get canMove => state == PlayState.ourTurn;
-
-  const GameState({
-    required this.state,
-    required this.size,
-    required this.board,
-    required this.moves,
-    this.hands = const [[], []],
-    this.thinking = false,
-    this.history = const [],
-    this.result,
-  });
-  factory GameState.initial() => GameState(
-        state: PlayState.observing,
-        size: BoardSize.standard,
-        board: BoardState.empty(),
+  factory initial() => GameState(
+        state: .observing,
+        size: .standard,
+        board: .empty(),
         moves: const [],
       );
 

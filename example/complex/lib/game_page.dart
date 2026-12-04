@@ -2,29 +2,21 @@ import 'package:bishop/bishop.dart' as bp;
 import 'package:flutter/services.dart';
 import 'package:squares_complex/game_controller.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:squares/squares.dart';
 
-class GamePage extends StatefulWidget {
-  final GameController game;
-  final PieceSet pieceSet;
-  final PieceSet xiangqiPieceSet;
-  final BoardTheme theme;
-  final MarkerTheme? markerTheme;
-
-  const GamePage({
-    Key? key,
-    required this.game,
-    required this.pieceSet,
-    required this.xiangqiPieceSet,
-    required this.theme,
-    this.markerTheme,
-  }) : super(key: key);
-
+class const GamePage({
+  super.key,
+  required final GameController game,
+  required final PieceSet pieceSet,
+  required final PieceSet xiangqiPieceSet,
+  required final BoardTheme theme,
+  final MarkerTheme? markerTheme,
+}) extends StatefulWidget {
   @override
-  _GamePageState createState() => _GamePageState();
+  State<GamePage> createState() => _GamePageState();
 }
 
 class _GamePageState extends State<GamePage> {
@@ -45,18 +37,18 @@ class _GamePageState extends State<GamePage> {
 
   @override
   Widget build(BuildContext context) {
-    final _variant = widget.game.variant;
-    bool _hands = _variant?.handOptions.enableHands ?? false;
+    final variant = widget.game.variant;
+    bool hands = variant?.handOptions.enableHands ?? false;
     return BlocBuilder<GameController, GameState>(
       bloc: widget.game,
       builder: (context, state) {
-        int _orientation = state.board.orientation;
+        int orientation = state.board.orientation;
         return Container(
           // width: MediaQuery.of(context).size.width * 0.9,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (_hands) _hand(1 - _orientation),
+              if (hands) _hand(1 - orientation),
               Padding(
                 padding: const EdgeInsets.all(4.0),
                 child: BoardController(
@@ -73,16 +65,18 @@ class _GamePageState extends State<GamePage> {
                   moves: state.moves,
                   draggable: true,
                   dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
-                  dragFeedbackOffset:
-                      kIsWeb ? const Offset(0.0, 0.0) : const Offset(0.0, -1.0),
+                  dragFeedbackOffset: kIsWeb
+                      ? const Offset(0.0, 0.0)
+                      : const Offset(0.0, -1.0),
                   dragTargetFeedback: ColourDragTargetFeedback.fromTheme(
                     theme: widget.theme,
                     shape: widget.game.isXiangqi
                         ? BoxShape.circle
                         : BoxShape.rectangle,
                   ),
-                  background:
-                      widget.game.isXiangqi ? Squares.xiangqiBackground : null,
+                  background: widget.game.isXiangqi
+                      ? Squares.xiangqiBackground
+                      : null,
                   backgroundConfig: widget.game.isXiangqi
                       ? BackgroundConfig.xiangqi
                       : BackgroundConfig.standard,
@@ -92,7 +86,7 @@ class _GamePageState extends State<GamePage> {
                   piecePadding: widget.game.isXiangqi ? 0.075 : 0.0,
                 ),
               ),
-              if (_hands) _hand(_orientation),
+              if (hands) _hand(orientation),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
@@ -115,7 +109,7 @@ class _GamePageState extends State<GamePage> {
                 ],
               ),
               Container(
-                color: widget.theme.lightSquare.withOpacity(0.5),
+                color: widget.theme.lightSquare.withValues(alpha: 0.5),
                 child: SelectableText(
                   state.board.fen(state.size),
                   textAlign: TextAlign.center,
@@ -152,7 +146,7 @@ class _GamePageState extends State<GamePage> {
         color: widget.theme.lightSquare,
         child: BlocBuilder<GameController, GameState>(
           bloc: widget.game,
-          builder: (_context, state) {
+          builder: (context, state) {
             return LayoutBuilder(
               builder: (context, constraints) {
                 double width = constraints.maxWidth;

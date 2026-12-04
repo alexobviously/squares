@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bishop/bishop.dart' as bp;
@@ -7,14 +7,11 @@ import 'package:squares/squares.dart';
 import 'package:squares_complex/app_bar.dart';
 import 'package:squares_complex/game_manager.dart';
 
-class BoardEditorView extends StatefulWidget {
-  final bp.Variant variant;
-  final String? initialFen;
-  const BoardEditorView({
-    super.key,
-    required this.variant,
-    this.initialFen,
-  });
+class const BoardEditorView({
+  super.key,
+  required final bp.Variant variant,
+  final String? initialFen,
+}) extends StatefulWidget {
 
   @override
   State<BoardEditorView> createState() => _BoardEditorViewState();
@@ -71,7 +68,7 @@ class _BoardEditorViewState extends State<BoardEditorView> {
                     pieceSet: gm.pieceSet,
                     theme: gm.theme,
                     markerTheme: gm.markerTheme,
-                    validateDrag: (_, __) => true,
+                    validateDrag: (_, _) => true,
                     acceptDrag: _acceptDrag,
                     externalDrag: handDrag,
                   ),
@@ -94,7 +91,7 @@ class _BoardEditorViewState extends State<BoardEditorView> {
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: DragTarget<PartialMove>(
-                    builder: (context, _, __) => GestureDetector(
+                    builder: (context, _, _) => GestureDetector(
                       onLongPress: _clearBoard,
                       child: Container(
                         color: gm.theme.previous,
@@ -118,7 +115,8 @@ class _BoardEditorViewState extends State<BoardEditorView> {
                         ),
                       ),
                     ),
-                    onAccept: (move) => _acceptDrag(move, Squares.invalid),
+                    onAcceptWithDetails: (details) =>
+                        _acceptDrag(details.data, Squares.invalid),
                   ),
                 ),
                 _hand(Squares.white, gm),
@@ -159,7 +157,7 @@ class _BoardEditorViewState extends State<BoardEditorView> {
               mainAxisAlignment: MainAxisAlignment.center,
               onDragStarted: (_) => _enableHandDrag(),
               onDragCancelled: (_) => _disableHandDrag(),
-              onDragEnd: (_, __) => _disableHandDrag(),
+              onDragEnd: (_, _) => _disableHandDrag(),
             );
           },
         ),

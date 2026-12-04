@@ -15,6 +15,7 @@ dependencies:
 
   bishop: ^1.4.4
   cupertino_icons: ^2.0.0
+  material_ui: ^1.12.0
   squares:
     path: ../../
   square_bishop: ^0.3.0

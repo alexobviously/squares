@@ -2,19 +2,16 @@ import 'dart:math';
 
 import 'package:squares_complex/board_editor_view.dart';
 import 'package:squares_complex/game_config.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:squares/squares.dart';
 
-class GameCreator extends StatefulWidget {
-  final PieceSet pieceSet;
-  final Function(GameConfig) onCreate;
-  const GameCreator({
-    super.key,
-    required this.pieceSet,
-    required this.onCreate,
-  });
+class const GameCreator({
+  super.key,
+  required final PieceSet pieceSet,
+  required final Function(GameConfig) onCreate,
+}) extends StatefulWidget {
 
   @override
   State<GameCreator> createState() => _GameCreatorState();
@@ -63,7 +60,7 @@ class _GameCreatorState extends State<GameCreator> {
   void _create() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      int _colour = colour == 0
+      int humanColour = colour == 0
           ? 0
           : colour == 2
               ? 1
@@ -71,7 +68,7 @@ class _GameCreatorState extends State<GameCreator> {
       if (fen?.isEmpty ?? false) fen = null;
       final config = GameConfig(
         variant: variants[variant],
-        humanPlayer: _colour,
+        humanPlayer: humanColour,
         opponentType: opponentType,
         fen: fen,
       );

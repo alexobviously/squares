@@ -5,15 +5,13 @@ import 'package:squares_complex/game_creator.dart';
 import 'package:squares_complex/game_fullscreen.dart';
 import 'package:squares_complex/game_manager.dart';
 import 'package:squares_complex/game_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
-class HomeView extends StatefulWidget {
-  const HomeView({super.key});
-
+class const HomeView({super.key}) extends StatefulWidget {
   @override
-  _HomeViewState createState() => _HomeViewState();
+  State<HomeView> createState() => _HomeViewState();
 }
 
 class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
@@ -73,7 +71,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                             ),
                           );
                         } else {
-                          final _page = GamePage(
+                          final page = GamePage(
                             game: games[i],
                             theme: state.theme,
                             pieceSet: state.pieceSet,
@@ -83,7 +81,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                           return Card(
                             child: Stack(
                               children: [
-                                _page,
+                                page,
                                 Positioned(
                                   top: 4.0,
                                   right: 4.0,
@@ -92,7 +90,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                     onPressed: () => Navigator.of(context).push(
                                       MaterialPageRoute(
                                         builder: (context) =>
-                                            GameFullscreen(_page),
+                                            GameFullscreen(page),
                                       ),
                                     ),
                                   ),

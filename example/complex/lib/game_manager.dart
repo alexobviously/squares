@@ -2,11 +2,11 @@ import 'package:bloc/bloc.dart';
 import 'package:squares_complex/game_config.dart';
 import 'package:squares_complex/game_controller.dart';
 import 'package:squares_complex/svg_piece_set.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
-class GameManager extends Cubit<GameManagerState> {
-  GameManager() : super(GameManagerState.initial());
+class GameManager() extends Cubit<GameManagerState> {
+  this : super(.initial());
 
   static PieceSet emojiPieceSet = PieceSet.text(
     strings: {
@@ -55,16 +55,16 @@ class GameManager extends Cubit<GameManagerState> {
       opponentType: config.opponentType,
       fen: config.fen,
     );
-    List<GameController> _games = List.from(state.games);
-    _games.add(gc);
-    emit(state.copyWith(games: _games));
+    List<GameController> games = List.from(state.games);
+    games.add(gc);
+    emit(state.copyWith(games: games));
   }
 
   void removeGame(int index) {
     if (index >= 0 && index < state.games.length) {
-      List<GameController> _games = List.from(state.games);
-      _games.removeAt(index);
-      emit(state.copyWith(games: _games));
+      List<GameController> games = List.from(state.games);
+      games.removeAt(index);
+      emit(state.copyWith(games: games));
     }
   }
 
@@ -98,29 +98,21 @@ class GameManager extends Cubit<GameManagerState> {
       changeHighlightTheme((highlightThemeIndex + 1) % highlightThemes.length);
 }
 
-class GameManagerState {
-  final List<GameController> games;
-  final int pieceSetIndex;
-  final PieceSet pieceSet;
-  final PieceSet xiangqiPieceSet;
-  final BoardTheme theme;
-  final MarkerTheme markerTheme;
-
-  GameManagerState({
-    required this.games,
-    required this.pieceSetIndex,
-    required this.pieceSet,
-    required this.xiangqiPieceSet,
-    required this.theme,
-    required this.markerTheme,
-  });
-  factory GameManagerState.initial() => GameManagerState(
+class const GameManagerState({
+  required final List<GameController> games,
+  required final int pieceSetIndex,
+  required final PieceSet pieceSet,
+  required final PieceSet xiangqiPieceSet,
+  required final BoardTheme theme,
+  required final MarkerTheme markerTheme,
+}) {
+  factory initial() => GameManagerState(
         games: [],
         pieceSetIndex: 0,
-        pieceSet: PieceSet.merida(),
-        xiangqiPieceSet: PieceSet.xiangqi(),
-        theme: BoardTheme.brown,
-        markerTheme: MarkerTheme.basic,
+        pieceSet: .merida(),
+        xiangqiPieceSet: .xiangqi(),
+        theme: .brown,
+        markerTheme: .basic,
       );
 
   GameManagerState copyWith({

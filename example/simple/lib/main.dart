@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:squares/squares.dart';
 import 'package:square_bishop/square_bishop.dart';
@@ -10,8 +10,7 @@ void main() {
   runApp(const App());
 }
 
-class App extends StatelessWidget {
-  const App({super.key});
+class const App({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -24,8 +23,7 @@ class App extends StatelessWidget {
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({Key? key}) : super(key: key);
+class const HomePage({super.key}) extends StatefulWidget {
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -59,7 +57,8 @@ class _HomePageState extends State<HomePage> {
     if (state.state == PlayState.theirTurn && !aiThinking) {
       setState(() => aiThinking = true);
       await Future.delayed(
-          Duration(milliseconds: Random().nextInt(4750) + 250));
+        Duration(milliseconds: Random().nextInt(4750) + 250),
+      );
       game.makeRandomMove();
       setState(() {
         aiThinking = false;

@@ -2,11 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:squares_complex/app_bar.dart';
 import 'package:squares_complex/game_manager.dart';
 import 'package:squares_complex/game_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class GameFullscreen extends StatelessWidget {
-  final GamePage gamePage;
-  const GameFullscreen(this.gamePage, {super.key});
+class const GameFullscreen(
+  final GamePage gamePage, {
+  super.key,
+}) extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {

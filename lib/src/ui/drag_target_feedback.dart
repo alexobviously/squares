@@ -3,7 +3,7 @@ import 'package:squares/squares.dart';
 
 /// Defines a builder function for a widget that will be displayed when a piece
 /// is dragged over a square.
-sealed class const DragTargetFeedback() {
+abstract class const DragTargetFeedback() {
   Widget? build({
     required BuildContext context,
     required int id,

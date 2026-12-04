@@ -1,5 +1,5 @@
 ### 2.0.0
-- Upgraded Flutter to 3.50 and Dart to 3.14, modernised code with recent features like primary constructors and dot shorthands.
+- Upgraded Flutter to 3.50 and Dart to 3.14, modernised code with recent features, e.g. primary constructors, switch expressions and dot shorthands.
 - Dropped dependencies on material, the `badges` package (implemented a small custom one for hands), and `equatable` (implemented equality in class definitions).
 - Renamed all widgets from e.g. `Piece` to `PieceWidget` for clarity.
 
