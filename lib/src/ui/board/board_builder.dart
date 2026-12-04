@@ -26,12 +26,12 @@ class const BoardBuilder({
     required IndexSquareBuilder builder,
     BoardSize size = .standard,
     bool forceSquareAlignment = true,
-    int orientation = Squares.white,
+    Colour orientation = .white,
   }) =>
       BoardBuilder(
         key: key,
         builder: (rank, file, squareSize) =>
-            builder(size.square(rank, file, orientation), squareSize),
+            builder(size.denseSquare(rank, file, orientation), squareSize),
         size: size,
         forceSquareAlignment: forceSquareAlignment,
       );

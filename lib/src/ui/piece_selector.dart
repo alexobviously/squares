@@ -92,16 +92,15 @@ class const PositionedPieceSelector({
   @override
   Widget build(BuildContext context) {
     int square = data.gate ? (data.gatingSquare ?? data.square) : data.square;
-    int rank = boardSize.squareRank(square) - 1;
-    int file = boardSize.squareFile(square);
+    int rank = boardSize.denseRank(square) - 1;
+    int file = boardSize.denseFile(square);
     bool flip = (data.gate && boardState.orientation == boardState.turn) ||
-        ((boardState.orientation == Squares.white && rank == 0) ||
-            (boardState.orientation == Squares.black &&
-                rank == boardSize.maxRank));
-    if (boardState.orientation == Squares.white) {
+        ((boardState.orientation == .white && rank == 0) ||
+            (boardState.orientation == .black && rank == boardSize.maxRank));
+    if (boardState.orientation == .white) {
       rank = boardSize.v - rank - 1;
     }
-    if (boardState.orientation == Squares.black) {
+    if (boardState.orientation == .black) {
       file = boardSize.h - file - 1;
     }
     if (flip) {

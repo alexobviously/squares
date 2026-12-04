@@ -12,9 +12,9 @@ class const LabelOverlay({
   final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
-  /// 0 (white) will place the white pieces at the bottom,
-  /// and 1 will place the black pieces there.
-  final int orientation = Squares.white,
+  /// [Colour.white] will place the white pieces at the bottom,
+  /// and [Colour.black] will place the black pieces there.
+  final Colour orientation = .white,
 
   /// Colour scheme for the board.
   required final BoardTheme theme,
@@ -35,7 +35,7 @@ class const LabelOverlay({
     bool labels = labelFile || labelRank;
     final (fileAlignment, rankAlignment) =
         _alignments(config.fileLabelPosition, config.rankLabelPosition);
-    bool flipped = orientation == Squares.black;
+    bool flipped = orientation == .black;
     double labelSize = squareSize * config.labelScale;
     TextStyle ts = config.textStyle.copyWith(color: textColour);
 

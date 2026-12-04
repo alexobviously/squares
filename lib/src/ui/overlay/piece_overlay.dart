@@ -9,10 +9,10 @@ class const PieceOverlay({
   final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
-  /// 0 (white) will place the white pieces at the bottom,
-  /// and 1 will place the black pieces there.
+  /// [Colour.white] will place the white pieces at the bottom,
+  /// and [Colour.black] will place the black pieces there.
   /// You likely want to take this from `BoardState.orientation`.
-  final int orientation = Squares.white,
+  final Colour orientation = .white,
 
   /// Pieces to draw on the board, at the indices specified by their keys.
   required final Map<int, String> pieces,
@@ -27,7 +27,7 @@ class const PieceOverlay({
   factory single({
     Key? key,
     BoardSize size = .standard,
-    int orientation = Squares.white,
+    Colour orientation = .white,
     required PieceSet pieceSet,
     double opacity = Squares.defaultPremovePieceOpacity,
     required int square,

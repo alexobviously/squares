@@ -23,13 +23,13 @@ class BoardController({
   final MarkerTheme? markerTheme,
 
   /// Called when a move is successfully made.
-  final void Function(Move)? onMove,
+  final void Function(BoardMove)? onMove,
 
   /// Called when the premove is changed.
-  final void Function(Move?)? onSetPremove,
+  final void Function(BoardMove?)? onSetPremove,
 
   /// Called when a premove is triggered.
-  final void Function(Move)? onPremove,
+  final void Function(BoardMove)? onPremove,
 
   /// How to behave on promotion moves.
   final PromotionBehaviour promotionBehaviour = .alwaysSelect,
@@ -43,7 +43,7 @@ class BoardController({
   final List<String> pieceHierarchy = Squares.defaultPieceHierarchy,
 
   /// A list of moves that can be played/premoved.
-  final List<Move> moves = const [],
+  final List<BoardMove> moves = const [],
 
   /// Whether pieces should be draggable or not.
   final bool draggable = true,
@@ -102,15 +102,15 @@ class BoardController({
   /// to preserve board behaviour.
   final List<Widget> overlays = const [],
 }) extends StatefulWidget {
-  late final Map<int, List<Move>> moveMap;
-  late final List<Move> drops;
+  late final Map<int, List<BoardMove>> moveMap;
+  late final List<BoardMove> drops;
 
   String get bestPiece =>
       pieceHierarchy.isNotEmpty ? pieceHierarchy.first : 'q';
 
   PlayerSet get dragPermissions => switch (playState) {
         .ourTurn => .fromPlayer(state.turn),
-        .theirTurn => .fromPlayer(1 - state.turn),
+        .theirTurn => .fromPlayer(state.turn.opponent),
         .observing => .both,
         .finished => .neither,
       };
@@ -118,7 +118,7 @@ class BoardController({
   this {
     moveMap = {};
     drops = [];
-    for (Move m in moves) {
+    for (BoardMove m in moves) {
       if (m.handDrop) {
         drops.add(m);
         continue;
@@ -138,11 +138,11 @@ class BoardController({
 class _BoardControllerState extends State<BoardController> {
   int? selection;
   int? target;
-  Move? premove;
-  List<Move> dests = [];
+  BoardMove? premove;
+  List<BoardMove> dests = [];
   List<PieceSelectorData> pieceSelectors = [];
 
-  int get player => widget.state.playerForState(widget.playState);
+  Colour get player => widget.state.playerForState(widget.playState);
 
   @override
   void didUpdateWidget(covariant BoardController oldWidget) {
@@ -245,20 +245,30 @@ class _BoardControllerState extends State<BoardController> {
     if (pieceSelectors.isEmpty || selection == null || widget.onMove == null) {
       return _closePieceSelectors();
     }
-    String? piece = data.pieces[index];
-    if (piece != null) piece = piece.toLowerCase();
-    Move move = !data.gate
-        ? Move(
+    String? piece = data.pieces[index]?.toLowerCase();
+    final BoardMove fallback = !data.gate
+        ? BoardMove(
             from: selection!,
             to: data.square,
             promo: piece,
           )
-        : Move(
+        : BoardMove(
             from: selection!,
             to: data.square,
             piece: piece,
             gatingSquare: data.disambiguateGating ? data.gatingSquare : null,
           );
+    final BoardMove move = widget.moves
+            .from(selection!)
+            .to(data.square)
+            .where((m) {
+              if (!data.gate) return m.promo?.toLowerCase() == piece;
+              final gateMatches = !data.disambiguateGating ||
+                  m.gatingSquare == data.gatingSquare;
+              return m.piece?.toLowerCase() == piece && gateMatches;
+            })
+            .firstOrNull ??
+        fallback;
     if (widget.playState != .theirTurn) {
       if (widget.onMove != null) _onMove(move);
     } else {
@@ -272,8 +282,9 @@ class _BoardControllerState extends State<BoardController> {
       return widget.drops.to(to).withPiece(partial.piece).isNotEmpty;
     }
     if (widget.moveMap[partial.from] == null) return false;
-    Move? move =
-        widget.moveMap[partial.from]!.firstWhereOrNull((m) => m.to == to);
+    BoardMove? move = widget.moveMap[partial.from]!
+        .where((m) => m.to == to)
+        .firstOrNull;
     return move != null;
   }
 
@@ -289,7 +300,7 @@ class _BoardControllerState extends State<BoardController> {
 
   void _handleMoveTap(
     int square,
-    void Function(Move)? onMove, [
+    void Function(BoardMove)? onMove, [
     bool isPremove = false,
   ]) {
     if (selection == null) {
@@ -302,13 +313,13 @@ class _BoardControllerState extends State<BoardController> {
     if (moves.isEmpty) {
       return _setSelection(square);
     }
-    List<Move> promoMoves = moves.promoMoves;
-    List<Move> gatingMoves = moves.gatingMoves;
+    List<BoardMove> promoMoves = moves.promoMoves;
+    List<BoardMove> gatingMoves = moves.gatingMoves;
     bool promoting = promoMoves.isNotEmpty;
     bool gating = gatingMoves.isNotEmpty;
     if (gating) {
       Set<int?> gatingSquares = {};
-      for (Move m in gatingMoves) {
+      for (BoardMove m in gatingMoves) {
         gatingSquares.add(m.gatingSquare);
       }
       for (int? x in gatingSquares) {
@@ -360,12 +371,12 @@ class _BoardControllerState extends State<BoardController> {
     });
   }
 
-  void _onMove(Move move) {
+  void _onMove(BoardMove move) {
     widget.onMove?.call(move);
     _clearSelection();
   }
 
-  void _setPremove(Move move) {
+  void _setPremove(BoardMove move) {
     premove = move;
     _setTarget(move.to);
     _closePieceSelectors();
@@ -378,7 +389,7 @@ class _BoardControllerState extends State<BoardController> {
     int? gatingSquare,
     bool disambiguateGating = false,
   }) {
-    List<Move> moves = widget.moves
+    List<BoardMove> moves = widget.moves
         .from(selection!)
         .to(square)
         .where(
@@ -391,7 +402,7 @@ class _BoardControllerState extends State<BoardController> {
     List<String?> pieces =
         moves.map<String?>((e) => gate ? e.piece : e.promo).toList();
     pieces.sort(_promoComp);
-    if (player == Squares.white) {
+    if (player == .white) {
       pieces = pieces.map<String?>((e) => e?.toUpperCase()).toList();
     }
 
@@ -422,7 +433,7 @@ class _BoardControllerState extends State<BoardController> {
   }
 
   void _onDrop(PartialMove partial, int to) {
-    List<Move> targetMoves = widget.drops.to(to).withPiece(partial.piece);
+    List<BoardMove> targetMoves = widget.drops.to(to).withPiece(partial.piece);
     if (targetMoves.isEmpty) {
       _clearSelection();
     } else {

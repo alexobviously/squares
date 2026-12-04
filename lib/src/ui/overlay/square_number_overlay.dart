@@ -7,7 +7,7 @@ class const SquareNumberOverlay({
 
   /// The orientation that the board is being viewed from.
   /// Required because this is a debugging tool and I want to help you :)
-  required final int orientation,
+  required final Colour orientation,
   final BoardSize size = .standard,
 
   /// Style of the number text.

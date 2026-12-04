@@ -12,9 +12,9 @@ class const BoardBackground({
   final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
-  /// 0 (white) will place the white pieces at the bottom,
-  /// and 1 will place the black pieces there.
-  final int orientation = Squares.white,
+  /// [Colour.white] will place the white pieces at the bottom,
+  /// and [Colour.black] will place the black pieces there.
+  final Colour orientation = .white,
 
   /// Colour scheme for the board.
   final BoardTheme theme = .blueGrey,
@@ -39,7 +39,7 @@ class const BoardBackground({
   }
 
   Widget _square(BuildContext context, int rank, int file, double squareSize) {
-    int id = size.square(rank, file, orientation);
+    int id = size.denseSquare(rank, file, orientation);
 
     Color squareColour = config.drawNormalSquares
         ? (((rank + file) % 2 == 0) ? theme.lightSquare : theme.darkSquare)

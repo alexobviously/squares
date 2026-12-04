@@ -1,19 +1,12 @@
-// ignore_for_file: constant_identifier_names
-
+import 'package:bishop/bishop.dart';
 import 'package:flutter/widgets.dart';
 
 const int asciiALower = 97;
 const int asciiAUpper = 65;
-@Deprecated('Use Squares.white')
-const int WHITE = 0;
-@Deprecated('Use Squares.black')
-const int BLACK = 1;
-@Deprecated('Use Squares.hand')
-const int HAND = -2;
 
 class Squares {
-  static const int white = 0;
-  static const int black = 1;
+  static const Colour white = .white;
+  static const Colour black = .black;
   static const int invalid = -1;
   static const int hand = -2;
   static const List<String> standardPieces = ['Q', 'R', 'B', 'N', 'P'];
@@ -25,7 +18,7 @@ class Squares {
     'r',
     'b',
     'n',
-    'p'
+    'p',
   ];
 
   static const defaultAnimationDuration = Duration(milliseconds: 250);

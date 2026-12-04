@@ -13,14 +13,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  bishop: ^1.4.4
+  bishop: ^2.0.1
   cupertino_icons: ^2.0.0
   material_ui: ^1.12.0
-  squares:
-    path: ../../
-  square_bishop: ^0.3.0
-
-dependency_overrides:
   squares:
     path: ../../
 

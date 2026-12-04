@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bishop/bishop.dart' as bp;
-import 'package:square_bishop/square_bishop.dart';
 import 'package:squares/squares.dart';
 import 'package:squares_complex/app_bar.dart';
 import 'package:squares_complex/game_manager.dart';
@@ -18,7 +17,7 @@ class const BoardEditorView({
 }
 
 class _BoardEditorViewState extends State<BoardEditorView> {
-  BoardSize get size => widget.variant.boardSize.toSquares();
+  BoardSize get size => widget.variant.boardSize;
   List<String> get pieceTypes => widget.variant.pieceTypes.keys.toList();
   late BoardState state;
   bool handDrag = false;
@@ -33,8 +32,8 @@ class _BoardEditorViewState extends State<BoardEditorView> {
 
   void _acceptDrag(PartialMove move, int to) {
     Map<int, String> updates = {
-      if (size.isOnBoard(move.from)) move.from: '',
-      if (size.isOnBoard(to)) to: move.piece,
+      if (size.isDenseOnBoard(move.from)) move.from: '',
+      if (size.isDenseOnBoard(to)) to: move.piece,
     };
     final newState = state.updateSquares(updates);
     setState(() => state = newState);
@@ -135,9 +134,9 @@ class _BoardEditorViewState extends State<BoardEditorView> {
     );
   }
 
-  Widget _hand(int player, GameManagerState gm) {
+  Widget _hand(Colour player, GameManagerState gm) {
     final pieces = widget.variant.pieceSymbols.reversed
-        .map((x) => player == Squares.white ? x : x.toLowerCase())
+        .map((x) => player == .white ? x : x.toLowerCase())
         .toList();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),

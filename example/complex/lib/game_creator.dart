@@ -60,11 +60,11 @@ class _GameCreatorState extends State<GameCreator> {
   void _create() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      int humanColour = colour == 0
-          ? 0
+      Colour humanColour = colour == 0
+          ? .white
           : colour == 2
-              ? 1
-              : Random().nextInt(2);
+              ? .black
+              : Colour(Random().nextInt(2));
       if (fen?.isEmpty ?? false) fen = null;
       final config = GameConfig(
         variant: variants[variant],
