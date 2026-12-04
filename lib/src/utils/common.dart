@@ -1,14 +1,14 @@
 import 'package:squares/squares.dart';
 
-String pieceForPlayer(String piece, int player) =>
-    player == Squares.white ? piece.toUpperCase() : piece.toLowerCase();
+String pieceForPlayer(String piece, Colour player) =>
+    player == .white ? piece.toUpperCase() : piece.toLowerCase();
 
-int playerForPiece(String piece, [int fallback = Squares.white]) =>
+Colour playerForPiece(String piece, [Colour fallback = .white]) =>
     piece.isEmpty
         ? fallback
         : piece == piece.toUpperCase()
-            ? Squares.white
-            : Squares.black;
+            ? .white
+            : .black;
 
 String alphaLowerLabel(int index) => String.fromCharCode(asciiALower + index);
 String alphaUpperLabel(int index) => String.fromCharCode(asciiAUpper + index);

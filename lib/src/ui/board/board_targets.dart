@@ -9,9 +9,9 @@ class const BoardTargets({
   final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
-  /// 0 (white) will place the white pieces at the bottom,
-  /// and 1 will place the black pieces there.
-  final int orientation = Squares.white,
+  /// [Colour.white] will place the white pieces at the bottom,
+  /// and [Colour.black] will place the black pieces there.
+  final Colour orientation = .white,
 
   /// Called when a square is tapped.
   /// Note that if a piece is above this square, it will absorb the tap, so both
@@ -51,7 +51,7 @@ class const BoardTargets({
     return BoardBuilder(
       size: size,
       builder: (rank, file, squareSize) => _target(
-        size.square(
+        size.denseSquare(
           rank,
           file,
           orientation,

@@ -1,9 +1,8 @@
 import 'dart:math';
 
+import 'package:bishop/bishop.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bishop/bishop.dart' as bishop;
 import 'package:squares/squares.dart';
-import 'package:square_bishop/square_bishop.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,9 +28,9 @@ class const HomePage({super.key}) extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late bishop.Game game;
+  late Game game;
   late SquaresState state;
-  int player = Squares.white;
+  Colour player = .white;
   bool aiThinking = false;
   bool flipBoard = false;
 
@@ -42,14 +41,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _resetGame([bool ss = true]) {
-    game = bishop.Game(variant: bishop.Variant.standard());
+    game = Game(variant: .standard());
     state = game.squaresState(player);
     if (ss) setState(() {});
   }
 
   void _flipBoard() => setState(() => flipBoard = !flipBoard);
 
-  void _onMove(Move move) async {
+  void _onMove(BoardMove move) async {
     bool result = game.makeSquaresMove(move);
     if (result) {
       setState(() => state = game.squaresState(player));

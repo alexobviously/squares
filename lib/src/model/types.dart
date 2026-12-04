@@ -197,9 +197,9 @@ class const PlayerSet(
   final bool white,
   final bool black,
 ) {
-  bool forPlayer(int player) => switch (player) {
-        Squares.white => white,
-        Squares.black => black,
+  bool forPlayer(Colour player) => switch (player) {
+        .white => white,
+        .black => black,
         _ => false,
       };
 
@@ -208,9 +208,9 @@ class const PlayerSet(
   static const neither = PlayerSet(false, false);
   static const both = PlayerSet(true, true);
 
-  factory fromPlayer(int player) => switch (player) {
-        Squares.white => onlyWhite,
-        Squares.black => onlyBlack,
+  factory fromPlayer(Colour player) => switch (player) {
+        .white => onlyWhite,
+        .black => onlyBlack,
         _ => neither,
       };
 }

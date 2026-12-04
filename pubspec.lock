@@ -9,6 +9,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.11.0"
+  bishop:
+    dependency: "direct main"
+    description:
+      name: bishop
+      sha256: "98bbeeec6b14a7f3c6c3956796aaeae99825653dcfb052a6627b675cef0607f6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.1"
   boolean_selector:
     dependency: transitive
     description:

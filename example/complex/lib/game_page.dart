@@ -23,11 +23,11 @@ class _GamePageState extends State<GamePage> {
   void _flipBoard() => widget.game.flipBoard();
   void _resign() => widget.game.resign();
 
-  void _onMove(Move move) {
+  void _onMove(BoardMove move) {
     widget.game.makeMove(move);
   }
 
-  void _onPremove(Move move) {
+  void _onPremove(BoardMove move) {
     widget.game.makeMove(move);
   }
 
@@ -42,13 +42,13 @@ class _GamePageState extends State<GamePage> {
     return BlocBuilder<GameController, GameState>(
       bloc: widget.game,
       builder: (context, state) {
-        int orientation = state.board.orientation;
+        Colour orientation = state.board.orientation;
         return Container(
           // width: MediaQuery.of(context).size.width * 0.9,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (hands) _hand(1 - orientation),
+              if (hands) _hand(orientation.opponent),
               Padding(
                 padding: const EdgeInsets.all(4.0),
                 child: BoardController(
@@ -139,7 +139,7 @@ class _GamePageState extends State<GamePage> {
         .showSnackBar(SnackBar(content: Text(snackbarString)));
   }
 
-  Widget _hand(int player) {
+  Widget _hand(Colour player) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Container(
@@ -156,7 +156,7 @@ class _GamePageState extends State<GamePage> {
                   pieceSet: widget.pieceSet,
                   pieces: state.hands[player],
                   fixedPieces: widget.game.variant!.commonPieceSymbols.reversed
-                      .map((x) => player == Squares.white ? x : x.toLowerCase())
+                      .map((x) => player == .white ? x : x.toLowerCase())
                       .toList(),
                   squareSize: squareSize,
                   badgeStyle: const BadgeStyle(badgeColor: Colors.blue),

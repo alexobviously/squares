@@ -12,13 +12,12 @@ class const BoardState({
   required final List<String> board,
 
   /// Whose turn is it to play?
-  /// 0 for white, 1 for black.
-  final int turn = Squares.white,
+  final Colour turn = .white,
 
   /// Determines which way around the board is facing.
-  /// 0 (white) will place the white pieces at the bottom,
-  /// and 1 will place the black pieces there.
-  int? orientation,
+  /// [Colour.white] will place the white pieces at the bottom,
+  /// and [Colour.black] will place the black pieces there.
+  Colour? orientation,
 
   /// The square that the last move started on.
   final int? lastFrom,
@@ -30,22 +29,19 @@ class const BoardState({
   final int? checkSquare,
 }) {
   /// Determines which way around the board is facing.
-  /// 0 (white) will place the white pieces at the bottom,
-  /// and 1 will place the black pieces there.
-  final int orientation = orientation ?? turn;
-
-  @Deprecated('Please use [turn] instead')
-  int get player => turn;
+  /// [Colour.white] will place the white pieces at the bottom,
+  /// and [Colour.black] will place the black pieces there.
+  final Colour orientation = orientation ?? turn;
 
   /// The player whose turn it isn't.
-  int get waitingPlayer => 1 - turn;
+  Colour get waitingPlayer => turn.opponent;
 
   factory empty() => const BoardState(board: []);
 
   BoardState copyWith({
     List<String>? board,
-    int? turn,
-    int? orientation,
+    Colour? turn,
+    Colour? orientation,
     int? lastFrom,
     int? lastTo,
     int? checkSquare,
@@ -72,9 +68,9 @@ class const BoardState({
       copyWith(board: List.filled(size.numSquares, ''));
 
   /// Returns a `BoardState` identical to this one, but with [orientation] flipped.
-  BoardState flipped() => copyWith(orientation: 1 - orientation);
+  BoardState flipped() => copyWith(orientation: orientation.opponent);
 
-  int playerForState(PlayState playState) =>
+  Colour playerForState(PlayState playState) =>
       playState == .theirTurn ? waitingPlayer : turn;
 
   /// Returns the fen string - the board part only.

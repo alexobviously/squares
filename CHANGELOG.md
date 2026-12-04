@@ -1,7 +1,9 @@
 ### 2.0.0
 - Upgraded Flutter to 3.50 and Dart to 3.14, modernised code with recent features, e.g. primary constructors, switch expressions and dot shorthands.
 - Dropped dependencies on material, the `badges` package (implemented a small custom one for hands), and `equatable` (implemented equality in class definitions).
+- BREAKING: Coupled directly to `bishop` (`^2.0.1`) and folded `square_bishop` into `squares` (`SquaresState`, `SquaresGameExtensions`, `buildSquaresState`). Reuses `bishop`'s `BoardSize`, `Colour`, and `GameResult` types directly, renames `Move` to `BoardMove` with O(1) `BoardMove.fromBishop()` / `denseIndex` conversion (removing algebraic string round-tripping), and removes deprecated 1.x constants (`WHITE`, `BLACK`, `HAND`, `BoardState.player`, `firstWhereOrNull`).
 - Renamed all widgets from e.g. `Piece` to `PieceWidget` for clarity.
+
 
 ### 1.2.1
 - `DragTargetFeedback`: used to build visual feedback for pieces hovering over drag targets in `BoardTargets` / `Board` / `BoardController`.

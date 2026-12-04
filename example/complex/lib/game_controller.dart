@@ -6,34 +6,29 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:squares/squares.dart';
 import 'package:squares_complex/game_config.dart';
-import 'package:square_bishop/square_bishop.dart';
 
 class GameController() extends Cubit<GameState> {
   this : super(.initial());
   bishop.Game? game;
   bishop.Engine? engine;
-  int humanPlayer = Squares.white;
-  OpponentType opponentType = OpponentType.ai;
+  Colour humanPlayer = .white;
+  OpponentType opponentType = .ai;
   bishop.Variant? get variant => game?.variant.data;
   bool get isXiangqi => game?.variant.data.name == 'Xiangqi';
 
   void emitState([bool thinking = false]) {
-    if (game == null) emit(GameState.initial());
-    BoardSize size = BoardSize(game!.size.h, game!.size.v);
-
-    Move convertBishopMove(bishop.Move move) {
-      String algebraic = game!.toAlgebraic(move);
-      return size.moveFromAlgebraic(algebraic);
+    if (game == null) {
+      emit(.initial());
+      return;
     }
+    BoardSize size = game!.size;
 
     bool canMove =
-        game!.turn == humanPlayer || opponentType == OpponentType.human;
+        game!.turn == humanPlayer || opponentType == .human;
     List<bishop.Move> bishopMoves =
         canMove ? game!.generateLegalMoves() : game!.generatePremoves();
-    List<Move> moves = [];
-    for (bishop.Move move in bishopMoves) {
-      moves.add(convertBishopMove(move));
-    }
+    List<BoardMove> moves =
+        bishopMoves.map((m) => game!.squaresMove(m)).toList();
     BoardState board = game!.boardState(state.board.orientation);
     PlayState playState = game!.gameOver
         ? .finished
@@ -46,10 +41,7 @@ class GameController() extends Cubit<GameState> {
         board: board,
         moves: moves,
         hands: game!.handSymbols,
-        history: game!.history
-            .where((x) => x.move != null)
-            .map((m) => convertBishopMove(m.move!))
-            .toList(),
+        history: game!.squaresHistory,
         result: game!.result,
       ),
     );
@@ -58,7 +50,7 @@ class GameController() extends Cubit<GameState> {
   void startGame(
     bishop.Variant variant, {
     String? fen,
-    int? humanPlayer,
+    Colour? humanPlayer,
     OpponentType? opponentType,
   }) {
     game = bishop.Game(variant: variant, fen: fen);
@@ -66,7 +58,7 @@ class GameController() extends Cubit<GameState> {
     if (humanPlayer != null) this.humanPlayer = humanPlayer;
     if (opponentType != null) this.opponentType = opponentType;
     emitState();
-    if (humanPlayer == Squares.black) {
+    if (humanPlayer == .black) {
       flipBoard();
     }
     if (game!.turn != humanPlayer) {
@@ -74,20 +66,12 @@ class GameController() extends Cubit<GameState> {
     }
   }
 
-  void makeMove(Move move) {
+  void makeMove(BoardMove move) {
     if (game == null) return;
-    String alg = state.size.moveToAlgebraic(move);
-    bishop.Move? m = game!.getMove(alg);
-    // print('makeMove $alg, ')
-    if (m == null) {
-      print('move $alg not found');
-      print(
-        game!.generateLegalMoves().map((e) => game!.toAlgebraic(e)).toList(),
-      );
+    if (!game!.makeSquaresMove(move)) {
+      print('move $move not found');
     } else {
-      game!.makeMove(m);
       emitState();
-      //Future.delayed(Duration(milliseconds: 200)).then((_) => engineMove());
       opponentMove();
     }
   }
@@ -143,10 +127,10 @@ class const GameState({
   required final PlayState state,
   required final BoardSize size,
   required final BoardState board,
-  required final List<Move> moves,
+  required final List<BoardMove> moves,
   final List<List<String>> hands = const [[], []],
   final bool thinking = false,
-  final List<Move> history = const [],
+  final List<BoardMove> history = const [],
   final bishop.GameResult? result,
 }) extends Equatable {
   bool get canMove => state == .ourTurn;
@@ -162,11 +146,10 @@ class const GameState({
     PlayState? state,
     BoardSize? size,
     BoardState? board,
-    List<Move>? moves,
+    List<BoardMove>? moves,
     List<List<String>>? hands,
     bool? thinking,
-    int? orientation,
-    List<Move>? history,
+    List<BoardMove>? history,
     bishop.GameResult? result,
   }) {
     return GameState(

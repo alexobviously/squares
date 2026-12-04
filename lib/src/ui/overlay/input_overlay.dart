@@ -15,7 +15,7 @@ class const InputOverlay({
   super.key,
 
   /// The orientation that the board is being viewed from.
-  required final int orientation,
+  required final Colour orientation,
   final BoardSize size = .standard,
   final void Function(int i)? onSecondaryTap,
   final void Function(int i, TapDownDetails details)? onSecondaryTapDown,

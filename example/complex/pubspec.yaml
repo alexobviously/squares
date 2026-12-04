@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
     
-  bishop: ^1.4.4
+  bishop: ^2.0.1
   bloc: ^9.2.2
   dots_indicator: ^5.0.0
   equatable: ^2.0.5
@@ -23,11 +23,6 @@ dependencies:
   google_fonts: ^9.0.0
   material_design_icons_flutter: ^7.0.7296
   material_ui: ^1.12.0
-  squares:
-    path: ../../
-  square_bishop: ^0.3.0
-
-dependency_overrides:
   squares:
     path: ../../
 

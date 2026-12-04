@@ -3,7 +3,7 @@ import 'package:squares/squares.dart';
 
 class const GameConfig({
   required final bishop.Variant variant,
-  final int humanPlayer = Squares.white,
+  final Colour humanPlayer = .white,
   final OpponentType opponentType = .ai,
   final String? fen,
 });

@@ -1,9 +1,11 @@
+import 'package:bishop/bishop.dart' as bp;
 import 'package:squares/squares.dart';
 
-/// A representation of a move. [from] and [to] are square indices.
-/// [promo] and [piece] (both optional) are uppercase single character piece symbols.
-/// [from] can also be [hand] (-2), for drops originating off the board.
-class const Move({
+/// A UI-level representation of a move on a dense board grid.
+/// [from] and [to] are dense square indices (`0 .. numSquares - 1`), or
+/// [Squares.hand] (`-2`) for hand drops / [Squares.invalid] (`-1`) for pass moves.
+/// [promo] and [piece] (both optional) are single-character piece symbols.
+class const BoardMove({
   /// The board location this move starts from.
   required final int from,
 
@@ -20,11 +22,94 @@ class const Move({
   /// are some situations where there are other possibilities, e.g. in Seirawan
   /// chess during castling, a piece can gate on either the rook or the king square.
   final int? gatingSquare,
+
+  /// Whether this is a pass move (no piece moves, turn simply passes).
+  final bool pass = false,
+
+  /// Optional reference to the underlying Bishop move this was derived from,
+  /// enabling O(1) execution without regenerating legal moves when [stateHash]
+  /// matches the current position.
+  final bp.Move? bishopMove,
+
+  /// Zobrist hash of the Bishop state for which [bishopMove] was generated as
+  /// a legal move. Ensures stale moves and premoves are always re-validated
+  /// against the current position instead of executing a stale [bishopMove].
+  final int? stateHash,
 }) {
-  this : assert(
-          from != Squares.hand || piece != null,
-          'Drop moves require a piece',
-        );
+  this
+    : assert(
+        from != Squares.hand || piece != null,
+        'Drop moves require a piece',
+      );
+
+  /// Creates a [BoardMove] directly from a Bishop [move] and [variant] in O(1),
+  /// without algebraic string round-tripping.
+  ///
+  /// Pass [stateHash] only when [move] was generated as a legal move for that
+  /// exact position (never for premoves).
+  factory fromBishop(
+    bp.Move move,
+    bp.BuiltVariant variant, {
+    int? stateHash,
+  }) {
+    final size = variant.boardSize;
+
+    String pieceSymbol(bp.PieceKind kind) =>
+        variant.pieces[kind.value].symbol.toLowerCase();
+    int toSquare(bp.StandardMove m) =>
+        (m.castling && variant.castlingOptions.useRookAsTarget)
+        ? size.denseIndex(m.castlingPieceSquare!)
+        : size.denseIndex(m.to);
+
+    return switch (move) {
+      bp.PassMove() => BoardMove(
+        from: Squares.invalid,
+        to: Squares.invalid,
+        pass: true,
+        bishopMove: move,
+        stateHash: stateHash,
+      ),
+      bp.DropMove(:final to, :final piece) => BoardMove(
+        from: Squares.hand,
+        to: size.denseIndex(to),
+        piece: pieceSymbol(piece),
+        bishopMove: move,
+        stateHash: stateHash,
+      ),
+      bp.GatingMove(:final child, :final dropPiece, :final dropOnRookSquare) =>
+        BoardMove(
+          from: size.denseIndex(move.from),
+          to: toSquare(child),
+          promo: child.promotion ? pieceSymbol(child.promoPiece!) : null,
+          piece: variant.gatingMode == .fixed ? null : pieceSymbol(dropPiece),
+          gatingSquare: variant.gatingMode == .fixed
+              ? null
+              : (child.castling && dropOnRookSquare)
+              ? size.denseIndex(child.castlingPieceSquare!)
+              : size.denseIndex(move.from),
+          bishopMove: move,
+          stateHash: stateHash,
+        ),
+      bp.StandardMove() => BoardMove(
+        from: move.from.isHand ? Squares.hand : size.denseIndex(move.from),
+        to: toSquare(move),
+        promo: move.promotion ? pieceSymbol(move.promoPiece!) : null,
+        piece: move.dropPiece != null ? pieceSymbol(move.dropPiece!) : null,
+        bishopMove: move,
+        stateHash: stateHash,
+      ),
+      _ => BoardMove(
+        from: move.from.isHand
+            ? Squares.hand
+            : (move.from.isInvalid
+                  ? Squares.invalid
+                  : size.denseIndex(move.from)),
+        to: move.to.isInvalid ? Squares.invalid : size.denseIndex(move.to),
+        bishopMove: move,
+        stateHash: stateHash,
+      ),
+    };
+  }
 
   /// Whether this is a promotion move.
   bool get promotion => promo != null;
@@ -44,35 +129,38 @@ class const Move({
   int? get dropSquare => !drop
       ? null
       : gate
-          ? (gatingSquare ?? from)
-          : to;
+      ? (gatingSquare ?? from)
+      : to;
 
   /// Provides the most basic algebraic form of the move.
   /// This is not entirely descriptive, and doesn't provide information on promo
   /// or gated pieces, for example.
-  /// Use `Game.toAlgebraic` in almost every situation.
+  /// Use `size.moveToAlgebraic` or `Game.toAlgebraic` for full notation.
   String algebraic([BoardSize size = .standard]) {
-    String fromStr = from == Squares.hand ? '@' : size.squareName(from);
-    String toStr = size.squareName(to);
+    if (pass) return 'pass';
+    String fromStr = from == Squares.hand ? '@' : size.denseSquareName(from);
+    String toStr = size.denseSquareName(to);
     return '$fromStr$toStr';
   }
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Move &&
+      other is BoardMove &&
           from == other.from &&
           to == other.to &&
           promo == other.promo &&
           piece == other.piece &&
-          gatingSquare == other.gatingSquare;
+          gatingSquare == other.gatingSquare &&
+          pass == other.pass;
 
   @override
-  int get hashCode => Object.hash(from, to, promo, piece, gatingSquare);
+  int get hashCode => Object.hash(from, to, promo, piece, gatingSquare, pass);
 
   @override
-  String toString() =>
-      '$from-$to${promo != null ? '[$promo]' : ''}${piece != null ? '[$piece]' : ''}';
+  String toString() => pass
+      ? 'pass'
+      : '$from-$to${promo != null ? '[$promo]' : ''}${piece != null ? '[$piece]' : ''}';
 }
 
 /// Used for dragging pieces.

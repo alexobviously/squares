@@ -8,8 +8,10 @@ environment:
   flutter: '>=3.50.0'
 
 dependencies:
+  bishop: ^2.0.1
   flutter:
     sdk: flutter
+    
 
 dev_dependencies:
   flutter_test:
