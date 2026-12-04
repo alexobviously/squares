@@ -1,0 +1,49 @@
+name: Squares CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Print Flutter & Dart SDK versions
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check code formatting
+        if: github.event_name == 'pull_request'
+        run: ./bin/format
+
+      - name: Static analysis
+        run: flutter analyze lib test
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Analyze simple example
+        working-directory: example/simple
+        run: |
+          flutter pub get
+          flutter analyze
+
+      - name: Analyze complex example
+        working-directory: example/complex
+        run: |
+          flutter pub get
+          flutter analyze
