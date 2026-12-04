@@ -43,13 +43,13 @@ class const BoardTheme({
         premove: premove ?? this.premove,
       );
 
-  Color highlight(HighlightType type) => {
-        HighlightType.check: check,
-        HighlightType.checkmate: checkmate,
-        HighlightType.previous: previous,
-        HighlightType.selected: selected,
-        HighlightType.premove: premove,
-      }[type]!;
+  Color highlight(HighlightType type) => switch (type) {
+        .check => check,
+        .checkmate => checkmate,
+        .previous => previous,
+        .selected => selected,
+        .premove => premove,
+      };
 
   /// Brown. Classic. Looks like chess.
   static const brown = BoardTheme(

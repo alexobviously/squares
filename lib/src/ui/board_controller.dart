@@ -108,12 +108,12 @@ class BoardController({
   String get bestPiece =>
       pieceHierarchy.isNotEmpty ? pieceHierarchy.first : 'q';
 
-  PlayerSet get dragPermissions => {
-        PlayState.ourTurn: PlayerSet.fromPlayer(state.turn),
-        PlayState.theirTurn: PlayerSet.fromPlayer(1 - state.turn),
-        PlayState.observing: PlayerSet.both,
-        PlayState.finished: PlayerSet.neither,
-      }[playState]!;
+  PlayerSet get dragPermissions => switch (playState) {
+        .ourTurn => .fromPlayer(state.turn),
+        .theirTurn => .fromPlayer(1 - state.turn),
+        .observing => .both,
+        .finished => .neither,
+      };
 
   this {
     moveMap = {};
@@ -235,15 +235,11 @@ class _BoardControllerState extends State<BoardController> {
     }
   }
 
-  void _onTap(int square) {
-    if (widget.playState == .ourTurn) {
-      return _handleMoveTap(square, _onMove);
-    }
-    if (widget.playState == .theirTurn) {
-      return _handleMoveTap(square, _setPremove, true);
-    }
-    setState(() => selection = square);
-  }
+  void _onTap(int square) => switch (widget.playState) {
+        .ourTurn => _handleMoveTap(square, _onMove),
+        .theirTurn => _handleMoveTap(square, _setPremove, true),
+        .observing || .finished => setState(() => selection = square),
+      };
 
   void _onPieceSelected(PieceSelectorData data, int index) {
     if (pieceSelectors.isEmpty || selection == null || widget.onMove == null) {
@@ -430,10 +426,13 @@ class _BoardControllerState extends State<BoardController> {
     if (targetMoves.isEmpty) {
       _clearSelection();
     } else {
-      if (widget.playState == .ourTurn) {
-        _onMove(targetMoves.first);
-      } else if (widget.playState == .theirTurn) {
-        _setPremove(targetMoves.first);
+      switch (widget.playState) {
+        case .ourTurn:
+          _onMove(targetMoves.first);
+        case .theirTurn:
+          _setPremove(targetMoves.first);
+        case .observing || .finished:
+          break;
       }
     }
   }

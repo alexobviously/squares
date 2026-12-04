@@ -33,7 +33,7 @@ class const LabelOverlay({
     bool labelFile = rank == targetRank;
     bool labelRank = file == targetFile;
     bool labels = labelFile || labelRank;
-    List<Alignment> alignments =
+    final (fileAlignment, rankAlignment) =
         _alignments(config.fileLabelPosition, config.rankLabelPosition);
     bool flipped = orientation == Squares.black;
     double labelSize = squareSize * config.labelScale;
@@ -44,7 +44,7 @@ class const LabelOverlay({
         children: [
           if (labelFile)
             Align(
-              alignment: alignments.first,
+              alignment: fileAlignment,
               child: Padding(
                 padding: const .all(1.0),
                 child: SizedBox(
@@ -61,7 +61,7 @@ class const LabelOverlay({
             ),
           if (labelRank)
             Align(
-              alignment: alignments.last,
+              alignment: rankAlignment,
               child: Padding(
                 padding: const .all(1.0),
                 child: SizedBox(
@@ -86,16 +86,14 @@ class const LabelOverlay({
     );
   }
 
-  List<Alignment> _alignments(FileLabelPosition f, RankLabelPosition r) {
-    if (f == .bottom) {
-      if (r == .right) {
-        return [.bottomLeft, .topRight];
-      }
-      return [.bottomRight, .topLeft];
-    }
-    if (r == .right) {
-      return [.topLeft, .bottomRight];
-    }
-    return [.topRight, .bottomLeft];
-  }
+  (Alignment, Alignment) _alignments(
+    FileLabelPosition f,
+    RankLabelPosition r,
+  ) =>
+      switch ((f, r)) {
+        (.bottom, .right) => (.bottomLeft, .topRight),
+        (.bottom, .left) => (.bottomRight, .topLeft),
+        (.top, .right) => (.topLeft, .bottomRight),
+        (.top, .left) => (.topRight, .bottomLeft),
+      };
 }
