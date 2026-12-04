@@ -2,7 +2,7 @@ part of 'board.dart';
 
 /// The target layer of a board.
 /// Uses a single board-level [DragTarget] and [Listener] to map pointer
-/// coordinates to dense squares in O(1), replacing per-square targets.
+/// coordinates to dense squares in O(1).
 class const BoardTargets({
   super.key,
 

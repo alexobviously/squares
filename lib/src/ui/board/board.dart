@@ -131,14 +131,10 @@ class _BoardDragCoordinator {
   bool lastDropRejected = false;
 }
 
-class _BoardDragScope extends InheritedWidget {
-  const _BoardDragScope({
-    required this.coordinator,
-    required super.child,
-  });
-
-  final _BoardDragCoordinator coordinator;
-
+class const _BoardDragScope({
+  required final _BoardDragCoordinator coordinator,
+  required super.child,
+}) extends InheritedWidget {
   static _BoardDragCoordinator? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_BoardDragScope>()?.coordinator;
 
@@ -149,6 +145,22 @@ class _BoardDragScope extends InheritedWidget {
 
 class _BoardWidgetState extends State<BoardWidget> {
   final _BoardDragCoordinator _dragCoordinator = _BoardDragCoordinator();
+
+  void _onPointerDown(PointerDownEvent event, double squareSize) {
+    if (event.kind == .mouse && event.buttons != kPrimaryMouseButton) {
+      return;
+    }
+    final file = (event.localPosition.dx / squareSize).floor();
+    final rank = (event.localPosition.dy / squareSize).floor();
+    if (file >= 0 &&
+        file < widget.size.h &&
+        rank >= 0 &&
+        rank < widget.size.v) {
+      widget.onTap?.call(
+        widget.size.denseSquare(rank, file, widget.state.orientation),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -169,28 +181,7 @@ class _BoardWidgetState extends State<BoardWidget> {
                     behavior: .opaque,
                     onPointerDown: widget.onTap == null
                         ? null
-                        : (event) {
-                            if (event.kind == .mouse &&
-                                event.buttons != kPrimaryMouseButton) {
-                              return;
-                            }
-                            final file = (event.localPosition.dx / squareSize)
-                                .floor();
-                            final rank = (event.localPosition.dy / squareSize)
-                                .floor();
-                            if (file >= 0 &&
-                                file < widget.size.h &&
-                                rank >= 0 &&
-                                rank < widget.size.v) {
-                              widget.onTap!(
-                                widget.size.denseSquare(
-                                  rank,
-                                  file,
-                                  widget.state.orientation,
-                                ),
-                              );
-                            }
-                          },
+                        : (event) => _onPointerDown(event, squareSize),
                     child: Stack(
                       children: [
                         ?widget.background,

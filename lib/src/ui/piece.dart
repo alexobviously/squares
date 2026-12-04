@@ -98,23 +98,19 @@ class const PieceWidget({
   }
 }
 
-class _DistanceDraggable<T extends Object> extends Draggable<T> {
-  const _DistanceDraggable({
-    required this.distance,
-    required super.child,
-    required super.feedback,
-    super.data,
-    super.childWhenDragging,
-    super.dragAnchorStrategy,
-    super.maxSimultaneousDrags,
-    super.onDragStarted,
-    super.onDraggableCanceled,
-    super.onDragEnd,
-    super.hitTestBehavior,
-  });
-
-  final double distance;
-
+class const _DistanceDraggable<T extends Object>({
+  required final double distance,
+  required super.child,
+  required super.feedback,
+  super.data,
+  super.childWhenDragging,
+  super.dragAnchorStrategy,
+  super.maxSimultaneousDrags,
+  super.onDragStarted,
+  super.onDraggableCanceled,
+  super.onDragEnd,
+  super.hitTestBehavior,
+}) extends Draggable<T> {
   @override
   MultiDragGestureRecognizer createRecognizer(
     GestureMultiDragStartCallback onStart,
@@ -126,13 +122,11 @@ class _DistanceDraggable<T extends Object> extends Draggable<T> {
   }
 }
 
-class _DistanceMultiDragGestureRecognizer extends MultiDragGestureRecognizer {
-  _DistanceMultiDragGestureRecognizer({
-    required this.distance,
-    super.allowedButtonsFilter,
-  }) : super(debugOwner: null);
-
-  final double distance;
+class _DistanceMultiDragGestureRecognizer({
+  required final double distance,
+  super.allowedButtonsFilter,
+}) extends MultiDragGestureRecognizer {
+  this : super(debugOwner: null);
 
   @override
   MultiDragPointerState createNewPointerState(PointerDownEvent event) =>
@@ -147,15 +141,12 @@ class _DistanceMultiDragGestureRecognizer extends MultiDragGestureRecognizer {
   String get debugDescription => 'distance multidrag';
 }
 
-class _DistancePointerState extends MultiDragPointerState {
-  _DistancePointerState(
-    super.initialPosition,
-    super.kind,
-    super.gestureSettings,
-    this.distance,
-  );
-
-  final double distance;
+class _DistancePointerState(
+  super.initialPosition,
+  super.kind,
+  super.gestureSettings,
+  final double distance,
+) extends MultiDragPointerState {
   GestureMultiDragStartCallback? _starter;
   bool _started = false;
 

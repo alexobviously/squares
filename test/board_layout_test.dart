@@ -414,10 +414,8 @@ void main() {
   });
 }
 
-class _RecordingFeedback extends DragTargetFeedback {
-  const _RecordingFeedback(this.events);
-  final List<(int, bool)> events;
-
+class const _RecordingFeedback(final List<(int, bool)> events)
+    extends DragTargetFeedback {
   @override
   Widget? build({
     required BuildContext context,
