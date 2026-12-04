@@ -1,4 +1,3 @@
-import 'package:equatable/equatable.dart';
 import 'package:squares/squares.dart';
 
 /// A representation of a move. [from] and [to] are square indices.
@@ -66,12 +65,25 @@ class Move {
   }
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Move &&
+          from == other.from &&
+          to == other.to &&
+          promo == other.promo &&
+          piece == other.piece &&
+          gatingSquare == other.gatingSquare;
+
+  @override
+  int get hashCode => Object.hash(from, to, promo, piece, gatingSquare);
+
+  @override
   String toString() =>
       '$from-$to${promo != null ? '[$promo]' : ''}${piece != null ? '[$piece]' : ''}';
 }
 
 /// Used for dragging pieces.
-class PartialMove extends Equatable {
+class PartialMove {
   final int from;
   final String piece;
 
@@ -80,8 +92,13 @@ class PartialMove extends Equatable {
   const PartialMove({required this.from, required this.piece});
 
   @override
-  List<Object> get props => [from, piece];
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PartialMove && from == other.from && piece == other.piece;
 
   @override
-  bool get stringify => true;
+  int get hashCode => Object.hash(from, piece);
+
+  @override
+  String toString() => 'PartialMove($from, $piece)';
 }

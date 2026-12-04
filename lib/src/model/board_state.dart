@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:squares/squares.dart';
 
 /// A representation of a state of a board.
 /// Stores the contents of each square in [board], the [turn] to move,
 /// [orientation] of the board, and highlights in [lastFrom], [lastTo] and [checkSquare].
-class BoardState extends Equatable {
+class BoardState {
   /// A list of the pieces on each square of the board.
   /// An empty string indicates no piece is on the square. Otherwise, it should be
   /// a single character string matching an entry in the `PieceSet` being used.
@@ -90,6 +90,23 @@ class BoardState extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [board, turn, lastFrom, lastTo, checkSquare, orientation];
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BoardState &&
+          turn == other.turn &&
+          orientation == other.orientation &&
+          lastFrom == other.lastFrom &&
+          lastTo == other.lastTo &&
+          checkSquare == other.checkSquare &&
+          listEquals(board, other.board);
+
+  @override
+  int get hashCode => Object.hash(
+        Object.hashAll(board),
+        turn,
+        orientation,
+        lastFrom,
+        lastTo,
+        checkSquare,
+      );
 }

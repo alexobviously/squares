@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
@@ -50,7 +50,7 @@ enum PlayState {
 }
 
 /// A configuration for a piece selector, i.e. for promotion or gating.
-class PieceSelectorData extends Equatable {
+class PieceSelectorData {
   /// The square that the move that spawned this selector is *to*.
   /// For promotion and some types of gating, this will also serve as the square
   /// that the selector is anchored to.
@@ -89,10 +89,28 @@ class PieceSelectorData extends Equatable {
   });
 
   @override
-  String toString() => 'PieceSelectorData($square, $square, $pieces)';
+  String toString() => 'PieceSelectorData($square, $pieces, gate: $gate)';
 
   @override
-  List<Object?> get props => [square, pieces, gate];
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PieceSelectorData &&
+          square == other.square &&
+          startLight == other.startLight &&
+          gate == other.gate &&
+          gatingSquare == other.gatingSquare &&
+          disambiguateGating == other.disambiguateGating &&
+          listEquals(pieces, other.pieces);
+
+  @override
+  int get hashCode => Object.hash(
+        square,
+        startLight,
+        Object.hashAll(pieces),
+        gate,
+        gatingSquare,
+        disambiguateGating,
+      );
 }
 
 /// Behaviour to use on promotion, regarding showing the piece selector.

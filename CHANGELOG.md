@@ -1,3 +1,7 @@
+### 2.0.0
+- Upgraded Flutter to 3.50 and Dart to 3.14, modernised code with recent features like primary constructors and dot shorthands.
+- Dropped dependencies on material, the `badges` package (implemented a small custom one for hands), and `equatable` (implemented equality in class definitions).
+
 ### 1.2.1
 - `DragTargetFeedback`: used to build visual feedback for pieces hovering over drag targets in `BoardTargets` / `Board` / `BoardController`.
 
