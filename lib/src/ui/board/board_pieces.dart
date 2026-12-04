@@ -16,6 +16,15 @@ class const BoardPieces({
   /// Are the pieces draggable?
   final bool draggable = true,
 
+  /// The size of pieces being dragged will be multiplied by this.
+  /// 1.5 is a good value for mobile, but 1.0 is preferable for web.
+  final double dragFeedbackSize = 2.0,
+
+  /// A vector to offset the position of dragged pieces by, relative to the size of the piece.
+  /// No offset is recommended for web, and Offset(0,-1) for mobile, in which case
+  /// the bottom of the piece will be anchored to the finger.
+  final Offset dragFeedbackOffset = const Offset(0.0, -1.0),
+
   /// If true and there is a last move, it will be animated.
   final bool animatePieces = true,
 
@@ -103,6 +112,8 @@ class _BoardPiecesState extends State<BoardPieces> {
         child: PieceWidget(
           draggable: currentDrag != null ? currentDrag == id : draggable,
           interactible: currentDrag == null || currentDrag == id,
+          dragFeedbackSize: widget.dragFeedbackSize,
+          dragFeedbackOffset: widget.dragFeedbackOffset,
           move: PartialMove(
             from: id,
             piece: symbol,
