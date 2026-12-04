@@ -96,11 +96,7 @@ class _BoardPiecesState extends State<BoardPieces> {
     Widget piece = symbol.isNotEmpty
         ? widget.pieceSet.piece(context, symbol)
         : Container();
-    Colour? player = symbol.isEmpty
-        ? null
-        : symbol.toLowerCase() == symbol
-            ? .black
-            : .white;
+    Colour? player = symbol.isEmpty ? null : playerForPiece(symbol);
     bool draggable = widget.draggable &&
         player != null &&
         widget.dragPermissions.forPlayer(player);

@@ -9,12 +9,16 @@ import 'package:flutter/widgets.dart';
 class const PieceSet({
   /// The builders used to create the widgets to represent pieces.
   required final Map<String, WidgetBuilder> pieces,
+
+  /// Optional fallback builder used when [symbol] is not present in [pieces].
+  /// Defaults to rendering [symbol] as scaled text instead of throwing.
+  final Widget Function(BuildContext context, String symbol)? fallbackBuilder,
 }) {
   static const List<String> defaultSymbols = ['P', 'N', 'B', 'R', 'Q', 'K'];
   static const List<String> extendedSymbols = [
     //
     'P', 'N', 'B', 'R', 'Q', 'K',
-    'A', 'C', 'H', 'E', 'S', 'X',
+    'A', 'C', 'H', 'E', 'F', 'S', 'X',
   ];
   static const List<String> xiangqiSymbols = [
     //
@@ -23,7 +27,11 @@ class const PieceSet({
   ];
 
   /// Build a piece `Widget` for [symbol].
-  Widget piece(BuildContext context, String symbol) => pieces[symbol]!(context);
+  /// Falls back to [fallbackBuilder] or scaled text if [symbol] is missing.
+  Widget piece(BuildContext context, String symbol) =>
+      pieces[symbol]?.call(context) ??
+      fallbackBuilder?.call(context, symbol) ??
+      FittedBox(child: Text(symbol));
 
   /// Specifies a set of `WidgetBuilder`s from a set of image files in a folder.
   /// The file names should be in a format like 'wB.png' (white bishop),

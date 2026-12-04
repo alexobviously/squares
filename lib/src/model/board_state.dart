@@ -45,14 +45,16 @@ class const BoardState({
     int? lastFrom,
     int? lastTo,
     int? checkSquare,
+    bool clearLastMove = false,
+    bool clearCheck = false,
   }) {
     return BoardState(
       board: board ?? this.board,
       turn: turn ?? this.turn,
       orientation: orientation ?? this.orientation,
-      lastFrom: lastFrom ?? this.lastFrom,
-      lastTo: lastTo ?? this.lastTo,
-      checkSquare: checkSquare ?? this.checkSquare,
+      lastFrom: clearLastMove ? null : (lastFrom ?? this.lastFrom),
+      lastTo: clearLastMove ? null : (lastTo ?? this.lastTo),
+      checkSquare: clearCheck ? null : (checkSquare ?? this.checkSquare),
     );
   }
 

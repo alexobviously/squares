@@ -15,7 +15,7 @@ class CrossPainter({
       ..style = .stroke;
 
     double padX = size.width * (1 - scale);
-    double padY = size.width * (1 - scale);
+    double padY = size.height * (1 - scale);
 
     Path one = Path()
       ..moveTo(padX, padY)
@@ -30,5 +30,8 @@ class CrossPainter({
 
   @override
   bool shouldRepaint(covariant CrossPainter oldDelegate) =>
-      colour != oldDelegate.colour || scale != oldDelegate.scale;
+      colour != oldDelegate.colour ||
+      scale != oldDelegate.scale ||
+      strokeWidth != oldDelegate.strokeWidth ||
+      strokeCap != oldDelegate.strokeCap;
 }
