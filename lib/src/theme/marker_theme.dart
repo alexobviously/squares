@@ -6,19 +6,15 @@ part 'cross_marker.dart';
 
 /// A theme that specifies a number of widget builder functions, used to define
 /// how various markers are drawn on the board.
-class MarkerTheme {
+class const MarkerTheme({
   /// Used to mark empty squares that the currently selected piece could
   /// move to.
-  final MarkerBuilder empty;
+  required final MarkerBuilder empty,
 
   /// Used to mark occupied squares that the currently selected piece could
   /// move to.
-  final MarkerBuilder piece;
-
-  const MarkerTheme({
-    required this.empty,
-    required this.piece,
-  });
+  required final MarkerBuilder piece,
+}) {
 
   MarkerTheme copyWith({
     MarkerBuilder? empty,

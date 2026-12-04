@@ -1,36 +1,38 @@
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
-class BoardController extends StatefulWidget {
+class BoardController({
+  super.key,
+
   /// The state of the board - which pieces are on which squares, etc.
-  final BoardState state;
+  required final BoardState state,
 
   /// The state of the game, from the perspective of the current player.
-  final PlayState playState;
+  required final PlayState playState,
 
   /// The set of widgets to use for pieces on the board.
-  final PieceSet pieceSet;
+  required final PieceSet pieceSet,
 
   /// Colour scheme for the board.
-  final BoardTheme theme;
+  final BoardTheme theme = .blueGrey,
 
   /// Dimensions of the board.
-  final BoardSize size;
+  final BoardSize size = .standard,
 
   /// Widget builders for the various types of square highlights used.
-  final MarkerTheme? markerTheme;
+  final MarkerTheme? markerTheme,
 
   /// Called when a move is successfully made.
-  final void Function(Move)? onMove;
+  final void Function(Move)? onMove,
 
   /// Called when the premove is changed.
-  final void Function(Move?)? onSetPremove;
+  final void Function(Move?)? onSetPremove,
 
   /// Called when a premove is triggered.
-  final void Function(Move)? onPremove;
+  final void Function(Move)? onPremove,
 
   /// How to behave on promotion moves.
-  final PromotionBehaviour promotionBehaviour;
+  final PromotionBehaviour promotionBehaviour = .alwaysSelect,
 
   /// The relative hierarchy of pieces, specified by their symbols, in order
   /// from best to worst. Used in ordering the pieces in piece selectors, and
@@ -38,68 +40,68 @@ class BoardController extends StatefulWidget {
   /// Note that this won't change which pieces are available in selectors - that
   /// depends on the moves available - it only orders them.
   /// All symbols should be lower case.
-  final List<String> pieceHierarchy;
+  final List<String> pieceHierarchy = Squares.defaultPieceHierarchy,
 
   /// A list of moves that can be played/premoved.
-  final List<Move> moves;
+  final List<Move> moves = const [],
 
-  // Whether pieces should be draggable or not.
-  final bool draggable;
+  /// Whether pieces should be draggable or not.
+  final bool draggable = true,
 
   /// The size of pieces being dragged will be multiplied by this.
-  /// /// 1.5 is a good value for mobile, but 1.0 is preferable for web.
-  final double dragFeedbackSize;
+  /// 1.5 is a good value for mobile, but 1.0 is preferable for web.
+  final double dragFeedbackSize = 2.0,
 
   /// A vector to offset the position of dragged pieces by, relative to the size of the piece.
   /// No offset is recommended for web, and Offset(0,-1) for mobile, in which case
   /// the bottom of the piece will be anchored to the finger.
-  final Offset dragFeedbackOffset;
+  final Offset dragFeedbackOffset = const Offset(0.0, -1.0),
 
   /// Builds feedback for squares being hovered over by a dragged piece.
-  final DragTargetFeedback? dragTargetFeedback;
+  final DragTargetFeedback? dragTargetFeedback,
 
   /// If true and there is a last move, it will be animated.
-  final bool animatePieces;
+  final bool animatePieces = true,
 
   /// How long move animations take to play.
-  final Duration animationDuration;
+  final Duration animationDuration = Squares.defaultAnimationDuration,
 
   /// Animation curve for piece movements.
   /// Defaults to [Curves.easeInQuad].
-  final Curve animationCurve;
+  final Curve animationCurve = Squares.defaultAnimationCurve,
 
   /// Opacity of overlay pieces shown on the board resulting from promotion
   /// or dropping premoves.
-  final double premovePieceOpacity;
+  final double premovePieceOpacity = Squares.defaultPremovePieceOpacity,
 
   /// Configuration for the rank and file labels on the board.
   /// Set this to LabelConfig.disabled to hide them entirely.
-  final LabelConfig labelConfig;
+  final LabelConfig labelConfig = .standard,
 
   /// Configuration for the background. Determines which squares to draw, and
   /// allows an opacity for squares to be defined.
-  final BackgroundConfig backgroundConfig;
+  final BackgroundConfig backgroundConfig = .standard,
 
   /// A widget to be placed behind everything on the board.
   /// Useful for games with backgrounds like Xiangqi.
-  /// If you use this then you need to either set [boardConfig] or set the colour
+  /// If you use this then you need to either set [backgroundConfig] or set the colour
   /// of the basic squares in [theme] to transparent.
-  final Widget? background;
+  final Widget? background,
 
   /// Padding to add on every side of a piece, relative to the size of the
   /// square it is on. For example, 0.05 will add 5% padding to each side.
-  final double piecePadding;
+  final double piecePadding = 0.0,
 
   /// A list of widgets that will be inserted between the board background and
   /// the piece layer. Ensure these don't absorb any gestures to preserve board
   /// behaviour.
-  final List<Widget> underlays;
+  final List<Widget> underlays = const [],
 
-  /// A list of widgest that will be inserted on top of the piece layer, but
+  /// A list of widgets that will be inserted on top of the piece layer, but
   /// below any visible piece selectors. Ensure these don't absorb any gestures
   /// to preserve board behaviour.
-  final List<Widget> overlays;
-
+  final List<Widget> overlays = const [],
+}) extends StatefulWidget {
   late final Map<int, List<Move>> moveMap;
   late final List<Move> drops;
 
@@ -110,38 +112,10 @@ class BoardController extends StatefulWidget {
         PlayState.ourTurn: PlayerSet.fromPlayer(state.turn),
         PlayState.theirTurn: PlayerSet.fromPlayer(1 - state.turn),
         PlayState.observing: PlayerSet.both,
-        PlayState.finished: PlayerSet.neither
+        PlayState.finished: PlayerSet.neither,
       }[playState]!;
 
-  BoardController({
-    super.key,
-    required this.state,
-    required this.playState,
-    required this.pieceSet,
-    this.theme = BoardTheme.blueGrey,
-    this.size = const BoardSize(8, 8),
-    this.markerTheme,
-    this.onMove,
-    this.onSetPremove,
-    this.onPremove,
-    this.promotionBehaviour = PromotionBehaviour.alwaysSelect,
-    this.pieceHierarchy = Squares.defaultPieceHierarchy,
-    this.moves = const [],
-    this.draggable = true,
-    this.dragFeedbackSize = 2.0,
-    this.dragFeedbackOffset = const Offset(0.0, -1.0),
-    this.dragTargetFeedback,
-    this.animatePieces = true,
-    this.animationDuration = Squares.defaultAnimationDuration,
-    this.animationCurve = Squares.defaultAnimationCurve,
-    this.premovePieceOpacity = Squares.defaultPremovePieceOpacity,
-    this.labelConfig = LabelConfig.standard,
-    this.backgroundConfig = BackgroundConfig.standard,
-    this.background,
-    this.piecePadding = 0.0,
-    this.overlays = const [],
-    this.underlays = const [],
-  }) {
+  this {
     moveMap = {};
     drops = [];
     for (Move m in moves) {
@@ -262,10 +236,10 @@ class _BoardControllerState extends State<BoardController> {
   }
 
   void _onTap(int square) {
-    if (widget.playState == PlayState.ourTurn) {
+    if (widget.playState == .ourTurn) {
       return _handleMoveTap(square, _onMove);
     }
-    if (widget.playState == PlayState.theirTurn) {
+    if (widget.playState == .theirTurn) {
       return _handleMoveTap(square, _setPremove, true);
     }
     setState(() => selection = square);
@@ -289,7 +263,7 @@ class _BoardControllerState extends State<BoardController> {
             piece: piece,
             gatingSquare: data.disambiguateGating ? data.gatingSquare : null,
           );
-    if (widget.playState != PlayState.theirTurn) {
+    if (widget.playState != .theirTurn) {
       if (widget.onMove != null) _onMove(move);
     } else {
       _setPremove(move);
@@ -350,10 +324,8 @@ class _BoardControllerState extends State<BoardController> {
         );
       }
     } else if (promoting) {
-      bool showSelector =
-          widget.promotionBehaviour == PromotionBehaviour.alwaysSelect ||
-              (!isPremove &&
-                  widget.promotionBehaviour == PromotionBehaviour.autoPremove);
+      bool showSelector = widget.promotionBehaviour == .alwaysSelect ||
+          (!isPremove && widget.promotionBehaviour == .autoPremove);
       if (!showSelector) {
         final m = promoMoves.bestPromo(widget.pieceHierarchy);
         if (m != null) {
@@ -458,9 +430,9 @@ class _BoardControllerState extends State<BoardController> {
     if (targetMoves.isEmpty) {
       _clearSelection();
     } else {
-      if (widget.playState == PlayState.ourTurn) {
+      if (widget.playState == .ourTurn) {
         _onMove(targetMoves.first);
-      } else if (widget.playState == PlayState.theirTurn) {
+      } else if (widget.playState == .theirTurn) {
         _setPremove(targetMoves.first);
       }
     }

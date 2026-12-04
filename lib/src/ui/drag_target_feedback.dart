@@ -3,9 +3,7 @@ import 'package:squares/squares.dart';
 
 /// Defines a builder function for a widget that will be displayed when a piece
 /// is dragged over a square.
-abstract class DragTargetFeedback {
-  const DragTargetFeedback();
-
+abstract class const DragTargetFeedback() {
   Widget? build({
     required BuildContext context,
     required int id,
@@ -16,19 +14,15 @@ abstract class DragTargetFeedback {
 }
 
 /// Build your own feedback!
-class CustomDragTargetFeedback implements DragTargetFeedback {
-  final Widget Function({
+class const CustomDragTargetFeedback({
+  required final Widget Function({
     required BuildContext context,
     required int id,
     required double squareSize,
     required List<PartialMove?> accepted,
     required List<dynamic> rejected,
-  }) builder;
-
-  const CustomDragTargetFeedback({
-    required this.builder,
-  });
-
+  }) builder,
+}) implements DragTargetFeedback {
   @override
   Widget? build({
     required BuildContext context,
@@ -48,17 +42,11 @@ class CustomDragTargetFeedback implements DragTargetFeedback {
 }
 
 /// Displays single widgets depending on whether a drag is valid or not.
-class SimpleDragTargetFeedback implements DragTargetFeedback {
-  final Widget? none;
-  final Widget? valid;
-  final Widget? invalid;
-
-  const SimpleDragTargetFeedback({
-    this.none,
-    this.valid,
-    this.invalid,
-  });
-
+class const SimpleDragTargetFeedback({
+  final Widget? none,
+  final Widget? valid,
+  final Widget? invalid,
+}) implements DragTargetFeedback {
   @override
   Widget? build({
     required BuildContext context,
@@ -77,14 +65,14 @@ class SimpleDragTargetFeedback implements DragTargetFeedback {
 
 /// Displays simple containers with colours depending on whether a drag is
 /// valid or not.
-class ColourDragTargetFeedback extends SimpleDragTargetFeedback {
-  ColourDragTargetFeedback({
-    Color? none,
-    Color? valid,
-    Color? invalid,
-    BoxShape shape = BoxShape.rectangle,
-    EdgeInsetsGeometry? margin,
-  }) : super(
+class ColourDragTargetFeedback({
+  Color? none,
+  Color? valid,
+  Color? invalid,
+  BoxShape shape = .rectangle,
+  EdgeInsetsGeometry? margin,
+}) extends SimpleDragTargetFeedback {
+  this : super(
           none: none == null
               ? null
               : Container(
@@ -106,9 +94,9 @@ class ColourDragTargetFeedback extends SimpleDragTargetFeedback {
         );
 
   /// Uses colours from [theme].
-  factory ColourDragTargetFeedback.fromTheme({
-    BoardTheme theme = BoardTheme.blueGrey,
-    BoxShape shape = BoxShape.rectangle,
+  factory fromTheme({
+    BoardTheme theme = .blueGrey,
+    BoxShape shape = .rectangle,
     EdgeInsetsGeometry? margin,
   }) =>
       ColourDragTargetFeedback(

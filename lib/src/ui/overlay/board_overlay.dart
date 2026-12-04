@@ -5,26 +5,21 @@ part 'piece_overlay.dart';
 
 /// Builds a map of arbitrary [children] in a board arrangement, according to
 /// [size] and [orientation]. The keys of [children] should be square indices.
-class BoardOverlay extends StatelessWidget {
+class const BoardOverlay({
+  super.key,
+
   /// Dimensions of the board.
-  final BoardSize size;
+  final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
   /// 0 (white) will place the white pieces at the bottom,
   /// and 1 will place the black pieces there.
   /// You likely want to take this from `BoardState.orientation`.
-  final int orientation;
+  final int orientation = Squares.white,
 
   /// Child widgets to draw on the board, at the indices specified by their keys.
-  final Map<int, Widget> children;
-
-  const BoardOverlay({
-    super.key,
-    this.size = BoardSize.standard,
-    this.orientation = Squares.white,
-    required this.children,
-  });
-
+  required final Map<int, Widget> children,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BoardBuilder(size: size, builder: _child);

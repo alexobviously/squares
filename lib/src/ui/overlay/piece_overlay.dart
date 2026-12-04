@@ -2,37 +2,31 @@ part of 'board_overlay.dart';
 
 /// Builds a map of [pieces] in a board arrangement, according to [size] and
 /// [orientation], using [pieceSet] to determine the piece widgets.
-class PieceOverlay extends StatelessWidget {
+class const PieceOverlay({
+  super.key,
+
   /// Dimensions of the board.
-  final BoardSize size;
+  final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
   /// 0 (white) will place the white pieces at the bottom,
   /// and 1 will place the black pieces there.
   /// You likely want to take this from `BoardState.orientation`.
-  final int orientation;
+  final int orientation = Squares.white,
 
   /// Pieces to draw on the board, at the indices specified by their keys.
-  final Map<int, String> pieces;
+  required final Map<int, String> pieces,
 
   /// The set of widgets to use for pieces.
-  final PieceSet pieceSet;
+  required final PieceSet pieceSet,
 
   /// Opacity of the pieces.
-  final double opacity;
-
-  const PieceOverlay({
-    super.key,
-    this.size = BoardSize.standard,
-    this.orientation = Squares.white,
-    required this.pieces,
-    required this.pieceSet,
-    this.opacity = Squares.defaultPremovePieceOpacity,
-  });
-
+  final double opacity = Squares.defaultPremovePieceOpacity,
+}) extends StatelessWidget {
   /// Creates a `PieceOverlay` with a single [piece], drawn at [square].
-  factory PieceOverlay.single({
-    BoardSize size = BoardSize.standard,
+  factory single({
+    Key? key,
+    BoardSize size = .standard,
     int orientation = Squares.white,
     required PieceSet pieceSet,
     double opacity = Squares.defaultPremovePieceOpacity,
@@ -40,6 +34,7 @@ class PieceOverlay extends StatelessWidget {
     required String piece,
   }) =>
       PieceOverlay(
+        key: key,
         size: size,
         orientation: orientation,
         pieces: {square: piece},

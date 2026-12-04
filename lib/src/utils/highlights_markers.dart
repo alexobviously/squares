@@ -1,7 +1,7 @@
 import 'package:squares/squares.dart';
 
 Map<int, Marker> generateMarkers({
-  HighlightType colour = HighlightType.selected,
+  HighlightType colour = .selected,
   required BoardState state,
   required List<int> squares,
 }) {
@@ -22,28 +22,25 @@ Map<int, HighlightType> generateHighlights({
   int? selection,
   int? target,
   required BoardState state,
-  PlayState playState = PlayState.observing,
+  PlayState playState = .observing,
 }) {
-  HighlightType selectionColour = playState != PlayState.theirTurn
-      ? HighlightType.selected
-      : HighlightType.premove;
+  HighlightType selectionColour =
+      playState != .theirTurn ? .selected : .premove;
   Map<int, HighlightType> highlights = {
     ?selection: selectionColour,
     ?target: selectionColour,
     if (state.lastFrom != null &&
         state.lastFrom != selection &&
         state.lastFrom != target)
-      state.lastFrom!: HighlightType.previous,
+      state.lastFrom!: .previous,
     if (state.lastTo != null &&
         state.lastTo != selection &&
         state.lastTo != target)
-      state.lastTo!: HighlightType.previous,
+      state.lastTo!: .previous,
     if (state.checkSquare != null &&
         state.checkSquare != selection &&
         state.checkSquare != target)
-      state.checkSquare!: playState == PlayState.finished
-          ? HighlightType.checkmate
-          : HighlightType.check,
+      state.checkSquare!: playState == .finished ? .checkmate : .check,
   };
   return highlights;
 }

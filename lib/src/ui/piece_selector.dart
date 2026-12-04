@@ -2,40 +2,33 @@ import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// A popup widget used to select pieces to be used for promotion, or for gating.
-class PieceSelector extends StatelessWidget {
+class const PieceSelector({
+  super.key,
+
   /// Data object holding the configuration for the selector.
-  final PieceSelectorData data;
+  required final PieceSelectorData data,
 
   /// The theme to use for the 'squares' behind the pieces.
-  final BoardTheme theme;
+  required final BoardTheme theme,
 
   /// Widget builders for the various types of square markers used.
-  late final MarkerTheme markerTheme;
+  final MarkerTheme markerTheme = .basic,
 
   /// The set of widgets to use for the pieces.
-  final PieceSet pieceSet;
+  required final PieceSet pieceSet,
 
   /// The size (width/height) of one square.
-  final double squareSize;
+  required final double squareSize,
 
   /// Called when a piece is tapped.
-  final Function(int)? onTap;
-
-  PieceSelector({
-    required this.data,
-    required this.theme,
-    MarkerTheme? markerTheme,
-    required this.pieceSet,
-    required this.squareSize,
-    this.onTap,
-  }) : markerTheme = markerTheme ?? MarkerTheme.basic;
-
+  final Function(int)? onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     List<Widget> pieces = data.pieces
         .map((p) => p == null ? Container() : pieceSet.piece(context, p))
         .toList();
-    return Container(
+    return SizedBox(
       width: squareSize,
       height: squareSize * pieces.length,
       child: Column(
@@ -69,42 +62,33 @@ class PieceSelector extends StatelessWidget {
 }
 
 /// A piece selector, positioned relative to a board presumably behind it.
-class PositionedPieceSelector extends StatelessWidget {
+class const PositionedPieceSelector({
+  super.key,
+
   /// Data object holding the configuration for the selector.
-  final PieceSelectorData data;
+  required final PieceSelectorData data,
 
   /// The current state of the board behind this piece selector.
-  final BoardState boardState;
+  required final BoardState boardState,
 
   /// The size of the board behind this piece selector.
-  final BoardSize boardSize;
+  required final BoardSize boardSize,
 
   /// The theme to use for the 'squares' behind the pieces.
-  final BoardTheme theme;
+  required final BoardTheme theme,
 
   /// Widget builders for the various types of square markers used.
-  late final MarkerTheme markerTheme;
+  final MarkerTheme markerTheme = .basic,
 
   /// The set of widgets to use for the pieces.
-  final PieceSet pieceSet;
+  required final PieceSet pieceSet,
 
   /// The size (width/height) of one square.
-  final double squareSize;
+  required final double squareSize,
 
   /// Called when a piece is tapped.
-  final Function(int)? onTap;
-
-  PositionedPieceSelector({
-    required this.data,
-    required this.boardState,
-    required this.boardSize,
-    required this.theme,
-    MarkerTheme? markerTheme,
-    required this.pieceSet,
-    required this.squareSize,
-    this.onTap,
-  }) : markerTheme = markerTheme ?? MarkerTheme.basic;
-
+  final Function(int)? onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int square = data.gate ? (data.gatingSquare ?? data.square) : data.square;

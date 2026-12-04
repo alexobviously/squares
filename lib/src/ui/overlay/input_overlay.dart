@@ -11,38 +11,24 @@ import 'package:squares/squares.dart';
 /// standard piece drag behaviour. Also note that gestures like long press
 /// will make tap responses on the pieces and squares take longer to respond
 /// as the gestures have to go through this first.
-class InputOverlay extends StatelessWidget {
+class const InputOverlay({
+  super.key,
+
   /// The orientation that the board is being viewed from.
-  final int orientation;
-  final BoardSize size;
-  final void Function(int i)? onSecondaryTap;
-  final void Function(int i, TapDownDetails details)? onSecondaryTapDown;
-  final void Function(int i, TapUpDetails details)? onSecondaryTapUp;
-  final void Function(int i)? onSecondaryTapCancel;
-  final void Function(int i)? onLongPress;
-  final void Function(int i, LongPressStartDetails details)? onLongPressStart;
+  required final int orientation,
+  final BoardSize size = .standard,
+  final void Function(int i)? onSecondaryTap,
+  final void Function(int i, TapDownDetails details)? onSecondaryTapDown,
+  final void Function(int i, TapUpDetails details)? onSecondaryTapUp,
+  final void Function(int i)? onSecondaryTapCancel,
+  final void Function(int i)? onLongPress,
+  final void Function(int i, LongPressStartDetails details)? onLongPressStart,
   final void Function(int i, LongPressMoveUpdateDetails details)?
-      onLongPressMoveUpdate;
-  final void Function(int i, LongPressEndDetails details)? onLongPressEnd;
-  final void Function(int i)? onLongPressUp;
-  final void Function(int i)? onDoubleTap;
-
-  const InputOverlay({
-    super.key,
-    required this.orientation,
-    this.size = BoardSize.standard,
-    this.onSecondaryTap,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPress,
-    this.onLongPressStart,
-    this.onLongPressMoveUpdate,
-    this.onLongPressEnd,
-    this.onLongPressUp,
-    this.onDoubleTap,
-  });
-
+      onLongPressMoveUpdate,
+  final void Function(int i, LongPressEndDetails details)? onLongPressEnd,
+  final void Function(int i)? onLongPressUp,
+  final void Function(int i)? onDoubleTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BoardBuilder.index(

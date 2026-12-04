@@ -3,23 +3,28 @@ import 'package:squares/squares.dart';
 /// A representation of a move. [from] and [to] are square indices.
 /// [promo] and [piece] (both optional) are uppercase single character piece symbols.
 /// [from] can also be [hand] (-2), for drops originating off the board.
-class Move {
+class const Move({
   /// The board location this move starts from.
-  final int from;
+  required final int from,
 
   /// The board location this move ends at.
-  final int to;
+  required final int to,
 
   /// The piece type that is being promoted to.
-  final String? promo;
+  final String? promo,
 
   /// The piece type that is being dropped/gated.
-  final String? piece;
+  final String? piece,
 
   /// In most cases, gated pieces will be placed on the [from] square, but there
   /// are some situations where there are other possibilities, e.g. in Seirawan
   /// chess during castling, a piece can gate on either the rook or the king square.
-  final int? gatingSquare;
+  final int? gatingSquare,
+}) {
+  this : assert(
+          from != Squares.hand || piece != null,
+          'Drop moves require a piece',
+        );
 
   /// Whether this is a promotion move.
   bool get promotion => promo != null;
@@ -42,23 +47,11 @@ class Move {
           ? (gatingSquare ?? from)
           : to;
 
-  Move({
-    required this.from,
-    required this.to,
-    this.promo,
-    this.piece,
-    this.gatingSquare,
-  }) {
-    if (from == Squares.hand) {
-      assert(piece != null, 'Drop moves require a piece');
-    }
-  }
-
   /// Provides the most basic algebraic form of the move.
   /// This is not entirely descriptive, and doesn't provide information on promo
   /// or gated pieces, for example.
   /// Use `Game.toAlgebraic` in almost every situation.
-  String algebraic([BoardSize size = const BoardSize(8, 8)]) {
+  String algebraic([BoardSize size = .standard]) {
     String fromStr = from == Squares.hand ? '@' : size.squareName(from);
     String toStr = size.squareName(to);
     return '$fromStr$toStr';
@@ -83,13 +76,11 @@ class Move {
 }
 
 /// Used for dragging pieces.
-class PartialMove {
-  final int from;
-  final String piece;
-
+class const PartialMove({
+  required final int from,
+  required final String piece,
+}) {
   bool get drop => from == Squares.hand;
-
-  const PartialMove({required this.from, required this.piece});
 
   @override
   bool operator ==(Object other) =>

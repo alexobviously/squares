@@ -3,13 +3,13 @@ import 'dart:math';
 import 'package:squares/squares.dart';
 
 /// Specifies the dimensions of a board.
-class BoardSize {
+class const BoardSize(
   /// The horizontal size, i.e. number of files on the board.
-  final int h;
+  final int h,
 
   /// The vertical size, i.e. number of ranks on the board.
-  final int v;
-
+  final int v,
+) {
   /// Horizontal size divided by vertical size.
   double get aspectRatio => h / v;
 
@@ -27,8 +27,6 @@ class BoardSize {
 
   /// Index of the last file.
   int get maxFile => h - 1;
-
-  const BoardSize(this.h, this.v);
 
   /// A standard 8x8 board.
   static const standard = BoardSize(8, 8);

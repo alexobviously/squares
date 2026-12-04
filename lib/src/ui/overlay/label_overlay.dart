@@ -2,29 +2,23 @@ import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// An overlay that builds rank and file labels.
-class LabelOverlay extends StatelessWidget {
+class const LabelOverlay({
+  super.key,
+
   /// Defines how and where labels are built.
-  final LabelConfig config;
+  final LabelConfig config = .standard,
 
   /// Dimensions of the board.
-  final BoardSize size;
+  final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
   /// 0 (white) will place the white pieces at the bottom,
   /// and 1 will place the black pieces there.
-  final int orientation;
+  final int orientation = Squares.white,
 
   /// Colour scheme for the board.
-  final BoardTheme theme;
-
-  const LabelOverlay({
-    super.key,
-    this.config = LabelConfig.standard,
-    this.size = BoardSize.standard,
-    this.orientation = Squares.white,
-    required this.theme,
-  });
-
+  required final BoardTheme theme,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BoardBuilder(size: size, builder: _square);
@@ -34,10 +28,8 @@ class LabelOverlay extends StatelessWidget {
     Color textColour =
         ((rank + file) % 2 == 1) ? theme.lightSquare : theme.darkSquare;
     Widget? label;
-    int targetRank =
-        config.fileLabelPosition == FileLabelPosition.top ? 0 : size.maxRank;
-    int targetFile =
-        config.rankLabelPosition == RankLabelPosition.left ? 0 : size.maxFile;
+    int targetRank = config.fileLabelPosition == .top ? 0 : size.maxRank;
+    int targetFile = config.rankLabelPosition == .left ? 0 : size.maxFile;
     bool labelFile = rank == targetRank;
     bool labelRank = file == targetFile;
     bool labels = labelFile || labelRank;
@@ -54,11 +46,11 @@ class LabelOverlay extends StatelessWidget {
             Align(
               alignment: alignments.first,
               child: Padding(
-                padding: const EdgeInsets.all(1.0),
+                padding: const .all(1.0),
                 child: SizedBox(
                   height: labelSize,
                   child: FittedBox(
-                    fit: BoxFit.fitHeight,
+                    fit: .fitHeight,
                     child: Text(
                       config.fileLabeller(flipped ? size.h - file - 1 : file),
                       style: ts,
@@ -71,11 +63,11 @@ class LabelOverlay extends StatelessWidget {
             Align(
               alignment: alignments.last,
               child: Padding(
-                padding: const EdgeInsets.all(1.0),
+                padding: const .all(1.0),
                 child: SizedBox(
                   height: labelSize,
                   child: FittedBox(
-                    fit: BoxFit.fitHeight,
+                    fit: .fitHeight,
                     child: Text(
                       config.rankLabeller(flipped ? rank : size.v - rank - 1),
                       style: ts,
@@ -95,15 +87,15 @@ class LabelOverlay extends StatelessWidget {
   }
 
   List<Alignment> _alignments(FileLabelPosition f, RankLabelPosition r) {
-    if (f == FileLabelPosition.bottom) {
-      if (r == RankLabelPosition.right) {
-        return [Alignment.bottomLeft, Alignment.topRight];
+    if (f == .bottom) {
+      if (r == .right) {
+        return [.bottomLeft, .topRight];
       }
-      return [Alignment.bottomRight, Alignment.topLeft];
+      return [.bottomRight, .topLeft];
     }
-    if (r == RankLabelPosition.right) {
-      return [Alignment.topLeft, Alignment.bottomRight];
+    if (r == .right) {
+      return [.topLeft, .bottomRight];
     }
-    return [Alignment.topRight, Alignment.bottomLeft];
+    return [.topRight, .bottomLeft];
   }
 }

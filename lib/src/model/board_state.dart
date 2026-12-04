@@ -4,47 +4,43 @@ import 'package:squares/squares.dart';
 /// A representation of a state of a board.
 /// Stores the contents of each square in [board], the [turn] to move,
 /// [orientation] of the board, and highlights in [lastFrom], [lastTo] and [checkSquare].
-class BoardState {
+class const BoardState({
   /// A list of the pieces on each square of the board.
   /// An empty string indicates no piece is on the square. Otherwise, it should be
   /// a single character string matching an entry in the `PieceSet` being used.
   /// Upper case is white, lower case is black.
-  final List<String> board;
+  required final List<String> board,
 
   /// Whose turn is it to play?
   /// 0 for white, 1 for black.
-  final int turn;
-
-  @Deprecated('Please use [turn] instead')
-  int get player => turn;
+  final int turn = Squares.white,
 
   /// Determines which way around the board is facing.
   /// 0 (white) will place the white pieces at the bottom,
   /// and 1 will place the black pieces there.
-  final int orientation;
+  int? orientation,
 
   /// The square that the last move started on.
-  final int? lastFrom;
+  final int? lastFrom,
 
   /// The square that the last move finished on.
-  final int? lastTo;
+  final int? lastTo,
 
   /// If a king is in check, which square is it on?
-  final int? checkSquare;
+  final int? checkSquare,
+}) {
+  /// Determines which way around the board is facing.
+  /// 0 (white) will place the white pieces at the bottom,
+  /// and 1 will place the black pieces there.
+  final int orientation = orientation ?? turn;
+
+  @Deprecated('Please use [turn] instead')
+  int get player => turn;
 
   /// The player whose turn it isn't.
   int get waitingPlayer => 1 - turn;
 
-  const BoardState({
-    required this.board,
-    this.turn = Squares.white,
-    int? orientation,
-    this.lastFrom,
-    this.lastTo,
-    this.checkSquare,
-  }) : orientation = orientation ?? turn;
-
-  factory BoardState.empty() => BoardState(board: []);
+  factory empty() => const BoardState(board: []);
 
   BoardState copyWith({
     List<String>? board,
@@ -79,10 +75,10 @@ class BoardState {
   BoardState flipped() => copyWith(orientation: 1 - orientation);
 
   int playerForState(PlayState playState) =>
-      playState == PlayState.theirTurn ? waitingPlayer : turn;
+      playState == .theirTurn ? waitingPlayer : turn;
 
   /// Returns the fen string - the board part only.
-  String fen([BoardSize size = BoardSize.standard]) {
+  String fen([BoardSize size = .standard]) {
     return board
         .partition(size.h)
         .map((e) => e.countAndReplace('', (c) => '$c').join(''))

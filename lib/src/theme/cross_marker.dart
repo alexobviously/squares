@@ -1,25 +1,18 @@
 part of 'marker_theme.dart';
 
-class CrossPainter extends CustomPainter {
-  final Color colour;
-  final double scale;
-  final double strokeWidth;
-  final StrokeCap strokeCap;
-
-  CrossPainter({
-    required this.colour,
-    this.scale = 0.75,
-    this.strokeWidth = 2.0,
-    this.strokeCap = StrokeCap.round,
-  });
-
+class CrossPainter({
+  required final Color colour,
+  final double scale = 0.75,
+  final double strokeWidth = 2.0,
+  final StrokeCap strokeCap = .round,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     Paint paint = Paint()
       ..color = colour
       ..strokeWidth = strokeWidth
       ..strokeCap = strokeCap
-      ..style = PaintingStyle.stroke;
+      ..style = .stroke;
 
     double padX = size.width * (1 - scale);
     double padY = size.width * (1 - scale);

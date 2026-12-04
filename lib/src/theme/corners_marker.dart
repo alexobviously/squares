@@ -1,16 +1,14 @@
 part of 'marker_theme.dart';
 
-class CornersPainter extends CustomPainter {
-  final Color colour;
-  final double scale;
-
-  CornersPainter({required this.colour, this.scale = 0.2});
-
+class CornersPainter({
+  required final Color colour,
+  final double scale = 0.2,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     Paint paint = Paint()
       ..color = colour
-      ..style = PaintingStyle.fill;
+      ..style = .fill;
 
     double sizeX = size.width * scale;
     double sizeY = size.height * scale;

@@ -1,39 +1,29 @@
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
-/// Describes a colour scheme to be used by a `Board`.
-class BoardTheme {
+/// Describes a colour scheme to be used by a `BoardWidget`.
+class const BoardTheme({
   /// Base colour of the light squares.
-  final Color lightSquare;
+  required final Color lightSquare,
 
   /// Base colour of the dark squares.
-  final Color darkSquare;
+  required final Color darkSquare,
 
   /// Colour for squares in check.
-  final Color check;
+  required final Color check,
 
   /// Colour for squares in checkmate.
-  final Color checkmate;
+  required final Color checkmate,
 
   /// Colour for previous move highlights.
-  final Color previous;
+  required final Color previous,
 
   /// Colour for selected pieces, and possible move decorations.
-  final Color selected;
+  required final Color selected,
 
   /// Colour for committed premoves.
-  final Color premove;
-
-  const BoardTheme({
-    required this.lightSquare,
-    required this.darkSquare,
-    required this.check,
-    required this.checkmate,
-    required this.previous,
-    required this.selected,
-    required this.premove,
-  });
-
+  required final Color premove,
+}) {
   BoardTheme copyWith({
     Color? lightSquare,
     Color? darkSquare,
