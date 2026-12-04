@@ -1,7 +1,6 @@
 import 'package:squares_complex/game_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 class const MyAppBar({super.key}) extends StatelessWidget
     implements PreferredSizeWidget {
@@ -20,11 +19,11 @@ class const MyAppBar({super.key}) extends StatelessWidget
           actions: [
             IconButton(
               onPressed: () => cubit.nextTheme(),
-              icon: Icon(MdiIcons.palette),
+              icon: const Icon(Icons.palette),
             ),
             IconButton(
               onPressed: () => cubit.nextHighlightTheme(),
-              icon: Icon(MdiIcons.selectionEllipse),
+              icon: const Icon(Icons.adjust),
             ),
             DropdownButton<int>(
               value: state.pieceSetIndex,

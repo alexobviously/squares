@@ -4,7 +4,6 @@ import 'package:squares_complex/board_editor_view.dart';
 import 'package:squares_complex/game_config.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bishop/bishop.dart' as bishop;
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:squares/squares.dart';
 
 class const GameCreator({
@@ -134,8 +133,8 @@ class _GameCreatorState extends State<GameCreator> {
                 height: 32,
                 child: FittedBox(child: widget.pieceSet.piece(context, 'K')),
               ),
-              Icon(
-                MdiIcons.helpCircleOutline,
+              const Icon(
+                Icons.help_outline,
                 size: 30,
               ),
               SizedBox(
@@ -159,7 +158,7 @@ class _GameCreatorState extends State<GameCreator> {
             child: TextFormField(
               controller: _fenController,
               decoration: InputDecoration(
-                icon: Icon(MdiIcons.checkerboard),
+                icon: const Icon(Icons.grid_on),
                 hintText: 'Leave blank for default position',
                 labelText: 'Start position (FEN)',
                 suffixIcon: _fenController.text.isNotEmpty

@@ -1,6 +1,6 @@
 {
-    "name": "simple",
-    "short_name": "simple",
+    "name": "squares_simple",
+    "short_name": "squares_simple",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

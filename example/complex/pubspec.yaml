@@ -21,7 +21,6 @@ dependencies:
   flutter_spinkit: ^5.2.2
   flutter_svg: ^2.5.1
   google_fonts: ^9.0.0
-  material_design_icons_flutter: ^7.0.7296
   material_ui: ^1.12.0
   squares:
     path: ../../

@@ -4,7 +4,6 @@ import 'package:squares_complex/game_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:squares/squares.dart';
 
 class const GamePage({
@@ -49,41 +48,45 @@ class _GamePageState extends State<GamePage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (hands) _hand(orientation.opponent),
-              Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: BoardController(
-                  state: state.board,
-                  playState: state.state,
-                  pieceSet: widget.game.isXiangqi
-                      ? widget.xiangqiPieceSet
-                      : widget.pieceSet,
-                  theme: widget.theme,
-                  variant: state.variant,
-                  markerTheme: widget.markerTheme,
-                  onMove: _onMove,
-                  onPremove: _onPremove,
-                  moves: state.moves,
-                  draggable: true,
-                  dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
-                  dragFeedbackOffset: kIsWeb
-                      ? const Offset(0.0, 0.0)
-                      : const Offset(0.0, -1.0),
-                  dragTargetFeedback: ColourDragTargetFeedback.fromTheme(
-                    theme: widget.theme,
-                    shape: widget.game.isXiangqi
-                        ? BoxShape.circle
-                        : BoxShape.rectangle,
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: BoardController(
+                      state: state.board,
+                      playState: state.state,
+                      pieceSet: widget.game.isXiangqi
+                          ? widget.xiangqiPieceSet
+                          : widget.pieceSet,
+                      theme: widget.theme,
+                      variant: state.variant,
+                      markerTheme: widget.markerTheme,
+                      onMove: _onMove,
+                      onPremove: _onPremove,
+                      moves: state.moves,
+                      draggable: true,
+                      dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
+                      dragFeedbackOffset: kIsWeb
+                          ? const Offset(0.0, 0.0)
+                          : const Offset(0.0, -1.0),
+                      dragTargetFeedback: ColourDragTargetFeedback.fromTheme(
+                        theme: widget.theme,
+                        shape: widget.game.isXiangqi
+                            ? BoxShape.circle
+                            : BoxShape.rectangle,
+                      ),
+                      background: widget.game.isXiangqi
+                          ? Squares.xiangqiBackground
+                          : null,
+                      backgroundConfig: widget.game.isXiangqi
+                          ? BackgroundConfig.xiangqi
+                          : BackgroundConfig.standard,
+                      labelConfig: widget.game.isXiangqi
+                          ? LabelConfig.disabled
+                          : LabelConfig.standard,
+                      piecePadding: widget.game.isXiangqi ? 0.075 : 0.0,
+                    ),
                   ),
-                  background: widget.game.isXiangqi
-                      ? Squares.xiangqiBackground
-                      : null,
-                  backgroundConfig: widget.game.isXiangqi
-                      ? BackgroundConfig.xiangqi
-                      : BackgroundConfig.standard,
-                  labelConfig: widget.game.isXiangqi
-                      ? LabelConfig.disabled
-                      : LabelConfig.standard,
-                  piecePadding: widget.game.isXiangqi ? 0.075 : 0.0,
                 ),
               ),
               if (hands) _hand(orientation),
@@ -92,19 +95,19 @@ class _GamePageState extends State<GamePage> {
                 children: [
                   TextButton.icon(
                     label: const Text('Flip Board'),
-                    icon: Icon(MdiIcons.rotate3DVariant),
+                    icon: const Icon(Icons.swap_vert),
                     onPressed: _flipBoard,
                   ),
                   TextButton.icon(
                     label: const Text('Resign'),
-                    icon: Icon(MdiIcons.flag),
+                    icon: const Icon(Icons.flag),
                     onPressed: _resign,
                   ),
                   TextButton.icon(
                     onPressed: () =>
                         _copyToClipBoard(widget.game.game!.pgn(), 'PGN Copied'),
                     label: const Text('PGN'),
-                    icon: Icon(MdiIcons.file),
+                    icon: const Icon(Icons.description),
                   ),
                 ],
               ),

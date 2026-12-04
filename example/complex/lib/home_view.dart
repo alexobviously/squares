@@ -7,7 +7,6 @@ import 'package:squares_complex/game_manager.dart';
 import 'package:squares_complex/game_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 class const HomeView({super.key}) extends StatefulWidget {
   @override
@@ -86,7 +85,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                   top: 4.0,
                                   right: 4.0,
                                   child: IconButton(
-                                    icon: Icon(MdiIcons.arrowExpand),
+                                    icon: const Icon(Icons.open_in_full),
                                     onPressed: () => Navigator.of(context).push(
                                       MaterialPageRoute(
                                         builder: (context) =>
@@ -99,7 +98,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                   top: 4.0,
                                   left: 4.0,
                                   child: IconButton(
-                                    icon: Icon(MdiIcons.close),
+                                    icon: const Icon(Icons.close),
                                     onPressed: () => cubit.removeGame(i),
                                   ),
                                 ),
@@ -118,7 +117,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeInQuad,
                     ),
-                  )
+                  ),
                 ],
               ),
             ),

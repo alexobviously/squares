@@ -76,22 +76,26 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: BoardController(
-                state: flipBoard ? state.board.flipped() : state.board,
-                playState: state.state,
-                variant: state.variant,
-                pieceSet: PieceSet.merida(),
-                theme: BoardTheme.brown,
-                moves: state.moves,
-                onMove: _onMove,
-                onPremove: _onMove,
-                markerTheme: MarkerTheme(
-                  empty: MarkerTheme.dot,
-                  piece: MarkerTheme.corners(),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: BoardController(
+                    state: flipBoard ? state.board.flipped() : state.board,
+                    playState: state.state,
+                    variant: state.variant,
+                    pieceSet: PieceSet.merida(),
+                    theme: BoardTheme.brown,
+                    moves: state.moves,
+                    onMove: _onMove,
+                    onPremove: _onMove,
+                    markerTheme: MarkerTheme(
+                      empty: MarkerTheme.dot,
+                      piece: MarkerTheme.corners(),
+                    ),
+                    promotionBehaviour: PromotionBehaviour.autoPremove,
+                  ),
                 ),
-                promotionBehaviour: PromotionBehaviour.autoPremove,
               ),
             ),
             const SizedBox(height: 32),
