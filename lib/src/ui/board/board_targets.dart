@@ -1,7 +1,8 @@
 part of 'board.dart';
 
 /// The target layer of a board.
-/// Contains the invisible widgets that handle gestures.
+/// Uses a single board-level [DragTarget] and [Listener] to map pointer
+/// coordinates to dense squares in O(1), replacing per-square targets.
 class const BoardTargets({
   super.key,
 
@@ -13,13 +14,11 @@ class const BoardTargets({
   /// and [Colour.black] will place the black pieces there.
   final Colour orientation = .white,
 
-  /// Called when a square is tapped.
-  /// Note that if a piece is above this square, it will absorb the tap, so both
-  /// [onTap] functions need to be handled.
-  final Function(int)? onTap,
+  /// Called when a square is tapped (on primary pointer down).
+  final void Function(int)? onTap,
 
   /// Called when a piece moves over a new square. This includes external pieces,
-  /// such as those that came from hands.
+  /// such as those that came from hands or another board.
   final bool Function(PartialMove, int)? validateDrag,
 
   /// Called when a square accepts a piece dragged onto it.
@@ -30,59 +29,153 @@ class const BoardTargets({
 
   /// Builds feedback for squares being hovered over by a dragged piece.
   final DragTargetFeedback? feedback,
-}) extends StatelessWidget {
-  bool _validateDrag(PartialMove? move, int to) {
-    if (move == null || validateDrag == null) return false;
-    return validateDrag!(move, to);
+}) extends StatefulWidget {
+  @override
+  State<BoardTargets> createState() => _BoardTargetsState();
+}
+
+class _BoardTargetsState extends State<BoardTargets> {
+  int? _hoverSquare;
+  PartialMove? _hoverMove;
+  bool _hoverValid = false;
+
+  int? _squareAt(Offset localPos, double squareSize) {
+    if (squareSize <= 0) return null;
+    final file = (localPos.dx / squareSize).floor();
+    final rank = (localPos.dy / squareSize).floor();
+    if (file < 0 ||
+        file >= widget.size.h ||
+        rank < 0 ||
+        rank >= widget.size.v) {
+      return null;
+    }
+    return widget.size.denseSquare(rank, file, widget.orientation);
   }
 
-  void _acceptDrag(PartialMove? move, int to) {
-    if (move == null || acceptDrag == null) return;
-    acceptDrag!(move, to);
+  int? _squareFromGlobal(
+    BuildContext context,
+    Offset globalPos,
+    double squareSize,
+  ) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    return _squareAt(box.globalToLocal(globalPos), squareSize);
   }
 
-  void _onDragLeave(PartialMove? move, int to) {
-    if (move == null || onDragLeave == null) return;
-    onDragLeave!(move, to);
+  void _updateHover(PartialMove move, int? sq) {
+    if (sq == _hoverSquare && move == _hoverMove) return;
+    if (_hoverSquare != null && _hoverMove != null && sq != _hoverSquare) {
+      widget.onDragLeave?.call(_hoverMove!, _hoverSquare!);
+    }
+    final valid = sq != null && (widget.validateDrag?.call(move, sq) ?? false);
+    setState(() {
+      _hoverSquare = sq;
+      _hoverMove = sq != null ? move : null;
+      _hoverValid = valid;
+    });
+  }
+
+  void _clearHover([PartialMove? leaving]) {
+    if (_hoverSquare != null) {
+      final move = leaving ?? _hoverMove;
+      if (move != null) {
+        widget.onDragLeave?.call(move, _hoverSquare!);
+      }
+      setState(() {
+        _hoverSquare = null;
+        _hoverMove = null;
+        _hoverValid = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BoardBuilder(
-      size: size,
-      builder: (rank, file, squareSize) => _target(
-        size.denseSquare(
-          rank,
-          file,
-          orientation,
-        ),
-        squareSize,
-      ),
-    );
-  }
+    return BoardLayoutBuilder(
+      size: widget.size,
+      builder: (context, squareSize) {
+        final boardWidth = squareSize * widget.size.h;
+        final boardHeight = squareSize * widget.size.v;
+        final dragTarget = DragTarget<PartialMove>(
+          hitTestBehavior: .translucent,
+          onWillAcceptWithDetails: (details) {
+            final sq = _squareFromGlobal(context, details.offset, squareSize);
+            _updateHover(details.data, sq);
+            return true;
+          },
+          onMove: (details) {
+            final sq = _squareFromGlobal(context, details.offset, squareSize);
+            _updateHover(details.data, sq);
+          },
+          onAcceptWithDetails: (details) {
+            final sq = _squareFromGlobal(context, details.offset, squareSize);
+            final move = details.data;
+            final valid =
+                sq != null && (widget.validateDrag?.call(move, sq) ?? false);
+            _BoardDragScope.maybeOf(context)?.lastDropRejected = !valid;
+            _clearHover();
+            if (valid) {
+              widget.acceptDrag?.call(move, sq);
+            }
+          },
+          onLeave: _clearHover,
+          builder: (context, _, _) {
+            Widget? feedbackWidget;
+            if (widget.feedback != null &&
+                _hoverSquare != null &&
+                _hoverMove != null) {
+              feedbackWidget = widget.feedback!.build(
+                context: context,
+                id: _hoverSquare!,
+                squareSize: squareSize,
+                accepted: _hoverValid ? [_hoverMove] : const [],
+                rejected: _hoverValid ? const [] : [_hoverMove],
+              );
+            }
 
-  Widget _target(int id, double squareSize) {
-    return DragTarget<PartialMove>(
-      builder: (context, accepted, rejected) {
-        return GestureDetector(
-          onTap: () => onTap?.call(id),
-          behavior: .opaque,
-          child: SizedBox(
-            width: squareSize,
-            height: squareSize,
-            child: feedback?.build(
-              context: context,
-              id: id,
-              squareSize: squareSize,
-              accepted: accepted,
-              rejected: rejected,
-            ),
-          ),
+            Widget content = const SizedBox.expand();
+            if (feedbackWidget != null && _hoverSquare != null) {
+              int rank = _hoverSquare! ~/ widget.size.h;
+              int file = _hoverSquare! % widget.size.h;
+              if (widget.orientation == .black) {
+                rank = widget.size.v - rank - 1;
+                file = widget.size.h - file - 1;
+              }
+              content = Stack(
+                children: [
+                  Positioned(
+                    left: file * squareSize,
+                    top: rank * squareSize,
+                    width: squareSize,
+                    height: squareSize,
+                    child: IgnorePointer(child: feedbackWidget),
+                  ),
+                ],
+              );
+            }
+
+            return content;
+          },
+        );
+        return SizedBox(
+          width: boardWidth,
+          height: boardHeight,
+          child: widget.onTap == null
+              ? dragTarget
+              : Listener(
+                  behavior: .opaque,
+                  onPointerDown: (event) {
+                    if (event.kind == .mouse &&
+                        event.buttons != kPrimaryMouseButton) {
+                      return;
+                    }
+                    final sq = _squareAt(event.localPosition, squareSize);
+                    if (sq != null) widget.onTap!(sq);
+                  },
+                  child: dragTarget,
+                ),
         );
       },
-      onWillAcceptWithDetails: (details) => _validateDrag(details.data, id),
-      onAcceptWithDetails: (details) => _acceptDrag(details.data, id),
-      onLeave: (from) => _onDragLeave(from, id),
     );
   }
 }

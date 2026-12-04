@@ -135,7 +135,7 @@ class _BoardPiecesState extends State<BoardPieces> {
             from: id,
             piece: symbol,
           ),
-          onTap: () => widget.onTap?.call(id),
+          onTap: widget.onTap != null ? () => widget.onTap!(id) : null,
           onDragStarted: () => _onDragStarted(id),
           onDragCancelled: () => _onDragCancelled(id),
           onDragEnd: (details) => _onDragEnd(id, details),
@@ -179,6 +179,7 @@ class _BoardPiecesState extends State<BoardPieces> {
   }
 
   void _onDragStarted(int id) {
+    _BoardDragScope.maybeOf(context)?.lastDropRejected = false;
     setState(() => currentDrag = id);
     widget.onDragStarted?.call(id);
   }
@@ -189,10 +190,16 @@ class _BoardPiecesState extends State<BoardPieces> {
   }
 
   void _onDragEnd(int id, DraggableDetails details) {
+    final coordinator = _BoardDragScope.maybeOf(context);
+    final rejected = coordinator?.lastDropRejected ?? false;
+    coordinator?.lastDropRejected = false;
     setState(() {
       currentDrag = null;
-      if (details.wasAccepted) afterDrag = true;
+      if (details.wasAccepted && !rejected) afterDrag = true;
     });
+    if (rejected) {
+      widget.onDragCancelled?.call(id);
+    }
     widget.onDragEnd?.call(id);
   }
 }

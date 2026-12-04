@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
@@ -27,6 +28,12 @@ class const PieceWidget({
   /// the bottom of the piece will be anchored to the finger.
   final Offset dragFeedbackOffset = const Offset(0.0, -1.0),
 
+  /// Minimum pointer travel (in logical pixels) before a drag begins.
+  /// Prevents quick taps from flashing the drag feedback while still feeling
+  /// much snappier than Flutter's default 18px touch slop. Set to 0 for
+  /// immediate pickup on pointer down.
+  final double dragStartDistance = 4.0,
+
   /// Called when the piece is tapped.
   final VoidCallback? onTap,
 
@@ -42,10 +49,12 @@ class const PieceWidget({
   @override
   Widget build(BuildContext context) {
     if (!interactible) return IgnorePointer(child: child);
-    Widget piece = GestureDetector(
-      onTap: onTap,
-      child: child,
-    );
+    Widget piece = onTap != null
+        ? GestureDetector(
+            onTap: onTap,
+            child: child,
+          )
+        : child;
     if (!draggable) return piece;
 
     return LayoutBuilder(
@@ -58,7 +67,8 @@ class const PieceWidget({
         }
         double fbSize = size * dragFeedbackSize;
 
-        return Draggable<PartialMove>(
+        return _DistanceDraggable<PartialMove>(
+          distance: dragStartDistance,
           data: move,
           hitTestBehavior: .translucent,
           feedback: Transform.translate(
@@ -85,5 +95,100 @@ class const PieceWidget({
         );
       },
     );
+  }
+}
+
+class _DistanceDraggable<T extends Object> extends Draggable<T> {
+  const _DistanceDraggable({
+    required this.distance,
+    required super.child,
+    required super.feedback,
+    super.data,
+    super.childWhenDragging,
+    super.dragAnchorStrategy,
+    super.maxSimultaneousDrags,
+    super.onDragStarted,
+    super.onDraggableCanceled,
+    super.onDragEnd,
+    super.hitTestBehavior,
+  });
+
+  final double distance;
+
+  @override
+  MultiDragGestureRecognizer createRecognizer(
+    GestureMultiDragStartCallback onStart,
+  ) {
+    return _DistanceMultiDragGestureRecognizer(
+      distance: distance,
+      allowedButtonsFilter: allowedButtonsFilter,
+    )..onStart = onStart;
+  }
+}
+
+class _DistanceMultiDragGestureRecognizer extends MultiDragGestureRecognizer {
+  _DistanceMultiDragGestureRecognizer({
+    required this.distance,
+    super.allowedButtonsFilter,
+  }) : super(debugOwner: null);
+
+  final double distance;
+
+  @override
+  MultiDragPointerState createNewPointerState(PointerDownEvent event) =>
+      _DistancePointerState(
+        event.position,
+        event.kind,
+        gestureSettings,
+        distance,
+      );
+
+  @override
+  String get debugDescription => 'distance multidrag';
+}
+
+class _DistancePointerState extends MultiDragPointerState {
+  _DistancePointerState(
+    super.initialPosition,
+    super.kind,
+    super.gestureSettings,
+    this.distance,
+  );
+
+  final double distance;
+  GestureMultiDragStartCallback? _starter;
+  bool _started = false;
+
+  @override
+  void accepted(GestureMultiDragStartCallback starter) {
+    if (_started) return;
+    if (distance <= 0 ||
+        (pendingDelta != null && pendingDelta!.distance >= distance)) {
+      _started = true;
+      starter(initialPosition);
+    } else {
+      _starter = starter;
+    }
+  }
+
+  @override
+  void checkForResolutionAfterMove() {
+    if (_started || pendingDelta == null) return;
+    if (pendingDelta!.distance >= distance) {
+      if (_starter != null) {
+        final starter = _starter!;
+        _starter = null;
+        _started = true;
+        starter(initialPosition);
+      } else {
+        resolve(GestureDisposition.accepted);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _starter = null;
+    super.dispose();
   }
 }

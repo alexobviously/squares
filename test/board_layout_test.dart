@@ -221,4 +221,212 @@ void main() {
       expect(find.byType(MoveAnimation), findsNothing);
     });
   });
+
+  group('BoardTargets & Dragging', () {
+    testWidgets(
+      'uses a single board-level DragTarget and no piece GestureDetectors',
+      (
+        tester,
+      ) async {
+        final board = List.filled(64, '');
+        board[52] = 'P';
+        board[12] = 'p';
+
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: Overlay.wrap(
+              child: Align(
+                alignment: .topLeft,
+                child: SizedBox(
+                  width: 400,
+                  height: 400,
+                  child: BoardWidget(
+                    state: BoardState(board: board),
+                    pieceSet: PieceSet.letters(),
+                    onTap: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.byType(DragTarget<PartialMove>), findsOneWidget);
+        expect(find.byType(GestureDetector), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'invalid on-board drop fires onDragCancel and preserves next MoveAnimation',
+      (tester) async {
+        final board1 = List.filled(64, '');
+        board1[52] =
+            'P'; // e2 (row 6, col 4 -> centre at (225, 325) on 400x400)
+        final board2 = List.filled(64, '');
+        board2[36] = 'P'; // e4 (row 4, col 4)
+
+        final cancelled = <int>[];
+        final accepted = <(PartialMove, int)>[];
+
+        Widget buildBoard(BoardState state) => Directionality(
+          textDirection: .ltr,
+          child: Overlay.wrap(
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: 400,
+                height: 400,
+                child: BoardWidget(
+                  state: state,
+                  pieceSet: PieceSet.letters(),
+                  dragFeedbackOffset: .zero,
+                  validateDrag: (_, to) => to == 36, // only e4 is valid
+                  acceptDrag: (m, to) => accepted.add((m, to)),
+                  onDragCancel: cancelled.add,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(buildBoard(BoardState(board: board1)));
+
+        // Drag e2 (225, 325) to invalid square d2 (175, 325) and drop.
+        final gesture = await tester.startGesture(const Offset(225, 325));
+        await tester.pump();
+        await gesture.moveTo(const Offset(175, 325));
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(accepted, isEmpty);
+        expect(cancelled, [52]);
+
+        // Subsequent non-drag move (e.g. tap-to-move) must still animate.
+        await tester.pumpWidget(
+          buildBoard(BoardState(board: board2, lastFrom: 52, lastTo: 36)),
+        );
+        expect(find.byType(MoveAnimation), findsOneWidget);
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('updates DragTargetFeedback on hover and clears on drop', (
+      tester,
+    ) async {
+      final board = List.filled(64, '');
+      board[52] = 'P'; // e2: (225, 325)
+
+      final events = <(int, bool)>[];
+      final feedback = _RecordingFeedback(events);
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Overlay.wrap(
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: 400,
+                height: 400,
+                child: BoardWidget(
+                  state: BoardState(board: board),
+                  pieceSet: PieceSet.letters(),
+                  dragFeedbackOffset: .zero,
+                  validateDrag: (_, to) => to == 36, // e4 valid
+                  acceptDrag: (_, _) {},
+                  dragTargetFeedback: feedback,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final gesture = await tester.startGesture(const Offset(225, 325));
+      await tester.pump();
+
+      // Hover over invalid square e3 (square 44, centre (225, 275)).
+      await gesture.moveTo(const Offset(225, 275));
+      await tester.pump();
+      expect(events.last, (44, false));
+
+      // Hover over valid square e4 (square 36, centre (225, 225)).
+      await gesture.moveTo(const Offset(225, 225));
+      await tester.pump();
+      expect(events.last, (36, true));
+      expect(find.byKey(const ValueKey('hover-feedback')), findsOneWidget);
+
+      // Drop clears hover feedback.
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('hover-feedback')), findsNothing);
+    });
+
+    testWidgets(
+      'quick tap with small jitter does not start drag or flash feedback',
+      (tester) async {
+        final board = List.filled(64, '');
+        board[52] = 'P'; // e2: (225, 325)
+
+        final tapped = <int>[];
+        final cancelled = <int>[];
+        final hoverEvents = <(int, bool)>[];
+
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: Overlay.wrap(
+              child: Align(
+                alignment: .topLeft,
+                child: SizedBox(
+                  width: 400,
+                  height: 400,
+                  child: BoardWidget(
+                    state: BoardState(board: board),
+                    pieceSet: PieceSet.letters(),
+                    onTap: tapped.add,
+                    onDragCancel: cancelled.add,
+                    dragTargetFeedback: _RecordingFeedback(hoverEvents),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        // Press, jitter by 2px (under the 4px threshold), and release.
+        final gesture = await tester.startGesture(const Offset(225, 325));
+        await tester.pump();
+        await gesture.moveBy(const Offset(2, 0));
+        await tester.pump();
+        // Piece should NOT have switched to childWhenDragging (Opacity 0.5).
+        expect(find.byType(Opacity), findsNothing);
+        expect(hoverEvents, isEmpty);
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(tapped, [52]);
+        expect(cancelled, isEmpty);
+      },
+    );
+  });
+}
+
+class _RecordingFeedback extends DragTargetFeedback {
+  const _RecordingFeedback(this.events);
+  final List<(int, bool)> events;
+
+  @override
+  Widget? build({
+    required BuildContext context,
+    required int id,
+    required double squareSize,
+    required List<PartialMove?> accepted,
+    required List<dynamic> rejected,
+  }) {
+    events.add((id, accepted.isNotEmpty));
+    return const SizedBox.expand(key: ValueKey('hover-feedback'));
+  }
 }

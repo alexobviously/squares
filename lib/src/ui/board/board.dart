@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
@@ -121,84 +122,144 @@ class const BoardWidget({
   /// Padding to add on every side of a piece, relative to the size of the
   /// square it is on. For example, 0.05 will add 5% padding to each side.
   final double piecePadding = 0.0,
-}) extends StatelessWidget {
+}) extends StatefulWidget {
+  @override
+  State<BoardWidget> createState() => _BoardWidgetState();
+}
+
+class _BoardDragCoordinator {
+  bool lastDropRejected = false;
+}
+
+class _BoardDragScope extends InheritedWidget {
+  const _BoardDragScope({
+    required this.coordinator,
+    required super.child,
+  });
+
+  final _BoardDragCoordinator coordinator;
+
+  static _BoardDragCoordinator? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_BoardDragScope>()?.coordinator;
+
+  @override
+  bool updateShouldNotify(covariant _BoardDragScope oldWidget) =>
+      coordinator != oldWidget.coordinator;
+}
+
+class _BoardWidgetState extends State<BoardWidget> {
+  final _BoardDragCoordinator _dragCoordinator = _BoardDragCoordinator();
+
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: size.aspectRatio,
+      aspectRatio: widget.size.aspectRatio,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          double squareSize = constraints.maxWidth / size.h;
-          return BoardScope(
-            squareSize: squareSize,
-            size: size,
-            orientation: state.orientation,
-            child: Stack(
-              children: [
-                ?background,
-                BoardBackground(
-                  config: backgroundConfig,
-                  size: size,
-                  orientation: state.orientation,
-                  theme: theme,
-                  highlights: generateHighlights(
-                    state: state,
-                    selection: selection,
-                    target: target,
-                    playState: playState,
+          double squareSize = constraints.maxWidth / widget.size.h;
+          return _BoardDragScope(
+            coordinator: _dragCoordinator,
+            child: BoardScope(
+              squareSize: squareSize,
+              size: widget.size,
+              orientation: widget.state.orientation,
+              child: Stack(
+                children: [
+                  Listener(
+                    behavior: .opaque,
+                    onPointerDown: widget.onTap == null
+                        ? null
+                        : (event) {
+                            if (event.kind == .mouse &&
+                                event.buttons != kPrimaryMouseButton) {
+                              return;
+                            }
+                            final file = (event.localPosition.dx / squareSize)
+                                .floor();
+                            final rank = (event.localPosition.dy / squareSize)
+                                .floor();
+                            if (file >= 0 &&
+                                file < widget.size.h &&
+                                rank >= 0 &&
+                                rank < widget.size.v) {
+                              widget.onTap!(
+                                widget.size.denseSquare(
+                                  rank,
+                                  file,
+                                  widget.state.orientation,
+                                ),
+                              );
+                            }
+                          },
+                    child: Stack(
+                      children: [
+                        ?widget.background,
+                        BoardBackground(
+                          config: widget.backgroundConfig,
+                          size: widget.size,
+                          orientation: widget.state.orientation,
+                          theme: widget.theme,
+                          highlights: generateHighlights(
+                            state: widget.state,
+                            selection: widget.selection,
+                            target: widget.target,
+                            playState: widget.playState,
+                          ),
+                          markers: generateMarkers(
+                            state: widget.state,
+                            squares: widget.markers,
+                            colour: widget.playState != .theirTurn
+                                ? .selected
+                                : .premove,
+                          ),
+                          markerTheme: widget.markerTheme,
+                        ),
+                        if (widget.labelConfig.showLabels)
+                          LabelOverlay(
+                            config: widget.labelConfig,
+                            size: widget.size,
+                            orientation: widget.state.orientation,
+                            theme: widget.theme,
+                          ),
+                        BoardTargets(
+                          size: widget.size,
+                          orientation: widget.state.orientation,
+                          validateDrag: widget.validateDrag,
+                          acceptDrag: widget.acceptDrag,
+                          feedback: widget.dragTargetFeedback,
+                        ),
+                        ...widget.underlays,
+                        BoardPieces(
+                          pieceSet: widget.pieceSet,
+                          state: widget.state,
+                          size: widget.size,
+                          draggable: widget.draggable,
+                          dragFeedbackSize: widget.dragFeedbackSize,
+                          dragFeedbackOffset: widget.dragFeedbackOffset,
+                          onDragCancelled: widget.onDragCancel,
+                          animatePieces: widget.animatePieces,
+                          animationDuration: widget.animationDuration,
+                          animationCurve: widget.animationCurve,
+                          ignoreGestures: widget.externalDrag,
+                          piecePadding: widget.piecePadding,
+                          dragPermissions: widget.dragPermissions,
+                        ),
+                        ...widget.overlays,
+                      ],
+                    ),
                   ),
-                  markers: generateMarkers(
-                    state: state,
-                    squares: markers,
-                    colour: playState != .theirTurn ? .selected : .premove,
-                  ),
-                  markerTheme: markerTheme,
-                ),
-                if (labelConfig.showLabels)
-                  LabelOverlay(
-                    config: labelConfig,
-                    size: size,
-                    orientation: state.orientation,
-                    theme: theme,
-                  ),
-                BoardTargets(
-                  size: size,
-                  orientation: state.orientation,
-                  onTap: onTap,
-                  validateDrag: validateDrag,
-                  acceptDrag: acceptDrag,
-                  feedback: dragTargetFeedback,
-                ),
-                ...underlays,
-                BoardPieces(
-                  pieceSet: pieceSet,
-                  state: state,
-                  size: size,
-                  draggable: draggable,
-                  dragFeedbackSize: dragFeedbackSize,
-                  dragFeedbackOffset: dragFeedbackOffset,
-                  onTap: onTap,
-                  onDragStarted: onTap,
-                  onDragCancelled: onDragCancel,
-                  animatePieces: animatePieces,
-                  animationDuration: animationDuration,
-                  animationCurve: animationCurve,
-                  ignoreGestures: externalDrag,
-                  piecePadding: piecePadding,
-                  dragPermissions: dragPermissions,
-                ),
-                ...overlays,
-                for (PieceSelectorData data in pieceSelectors)
-                  PositionedPieceSelector(
-                    data: data,
-                    boardState: state,
-                    boardSize: size,
-                    theme: theme,
-                    pieceSet: pieceSet,
-                    squareSize: squareSize,
-                    onTap: (i) => onPieceSelected?.call(data, i),
-                  ),
-              ],
+                  for (PieceSelectorData data in widget.pieceSelectors)
+                    PositionedPieceSelector(
+                      data: data,
+                      boardState: widget.state,
+                      boardSize: widget.size,
+                      theme: widget.theme,
+                      pieceSet: widget.pieceSet,
+                      squareSize: squareSize,
+                      onTap: (i) => widget.onPieceSelected?.call(data, i),
+                    ),
+                ],
+              ),
             ),
           );
         },
