@@ -30,28 +30,29 @@ class MarkerTheme {
       );
 
   /// The default `MarkerTheme`. Circular dots for empty squares.
-  static MarkerTheme basic = MarkerTheme(
+  static const MarkerTheme basic = MarkerTheme(
     empty: dot,
     piece: roundedOutline,
   );
 
   /// A variant `MarkerTheme` with square dots for empty squares.
-  static MarkerTheme square = MarkerTheme(
+  static const MarkerTheme square = MarkerTheme(
     empty: squareDot,
     piece: squareOutline,
   );
 
   /// Builds a circular dot in the centre of the square, with a diameter equal
   /// to 1/3 of the width of the square.
-  static MarkerBuilder dot = (context, size, colour) => Container(
+  static Widget dot(BuildContext context, double size, Color colour) =>
+      SizedBox(
         width: size,
         height: size,
         child: Padding(
-          padding: EdgeInsets.all(size / 3),
-          child: Container(
+          padding: .all(size / 3),
+          child: DecoratedBox(
             decoration: BoxDecoration(
               color: colour,
-              shape: BoxShape.circle,
+              shape: .circle,
             ),
           ),
         ),
@@ -59,27 +60,33 @@ class MarkerTheme {
 
   /// Builds a square dot in the centre of the square, with a width equal
   /// to 1/3 of the width of the square.
-  static MarkerBuilder squareDot = (context, size, colour) => Container(
+  static Widget squareDot(BuildContext context, double size, Color colour) =>
+      SizedBox(
         width: size,
         height: size,
         child: Padding(
-          padding: EdgeInsets.all(size / 3),
-          child: Container(
+          padding: .all(size / 3),
+          child: DecoratedBox(
             decoration: BoxDecoration(
               color: colour,
-              shape: BoxShape.rectangle,
+              shape: .rectangle,
             ),
           ),
         ),
       );
 
   /// Builds a rounded outline border, 1/16th the width of the square.
-  static MarkerBuilder roundedOutline = (context, size, colour) => Container(
+  static Widget roundedOutline(
+    BuildContext context,
+    double size,
+    Color colour,
+  ) =>
+      Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size / 6),
-          border: Border.all(
+          borderRadius: .circular(size / 6),
+          border: .all(
             color: colour,
             width: size / 16,
           ),
@@ -87,11 +94,16 @@ class MarkerTheme {
       );
 
   /// Builds a square outline border, 1/16th the width of the square.
-  static MarkerBuilder squareOutline = (context, size, colour) => Container(
+  static Widget squareOutline(
+    BuildContext context,
+    double size,
+    Color colour,
+  ) =>
+      Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          border: Border.all(
+          border: .all(
             color: colour,
             width: size / 16,
           ),

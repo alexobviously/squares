@@ -157,7 +157,7 @@ class _GamePageState extends State<GamePage> {
               builder: (context, constraints) {
                 double width = constraints.maxWidth;
                 double squareSize = width / state.size.h;
-                return Hand(
+                return HandWidget(
                   theme: widget.theme,
                   pieceSet: widget.pieceSet,
                   pieces: state.hands[player],

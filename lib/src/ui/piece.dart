@@ -1,62 +1,50 @@
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
-class Piece extends StatelessWidget {
+class const PieceWidget({
+  super.key,
+
   /// A widget that represents the piece.
-  final Widget child;
+  required final Widget child,
 
   /// A single-character symbol representing the piece of the square. e.g. 'N', 'k'.
-  final PartialMove move;
+  required final PartialMove move,
 
   /// Whether the piece on this square can be dragged.
-  final bool draggable;
+  final bool draggable = true,
 
   /// Whether the piece can be interacted with.
   /// This must be false when any other piece is being dragged, to avoid
   /// the GestureDetector absorbing the drag.
-  final bool interactible;
+  final bool interactible = true,
 
   /// The size of the piece being dragged will be multiplied by this.
   /// 1.5 is a good value for mobile, but 1.0 is preferable for web.
-  final double dragFeedbackSize;
+  final double dragFeedbackSize = 2.0,
 
   /// A vector to offset the position of dragged pieces by, relative to the size of the piece.
   /// No offset is recommended for web, and Offset(0,-1) for mobile, in which case
   /// the bottom of the piece will be anchored to the finger.
-  final Offset dragFeedbackOffset;
+  final Offset dragFeedbackOffset = const Offset(0.0, -1.0),
 
   /// Called when the piece is tapped.
-  final VoidCallback? onTap;
+  final VoidCallback? onTap,
 
   /// Called when a drag is started.
-  final VoidCallback? onDragStarted;
+  final VoidCallback? onDragStarted,
 
   /// Called when a drag is cancelled.
-  final VoidCallback? onDragCancelled;
+  final VoidCallback? onDragCancelled,
 
   /// Called when a drag ends, i.e. it was dropped on a target.
-  final void Function(DraggableDetails)? onDragEnd;
-
-  const Piece({
-    super.key,
-    required this.child,
-    required this.move,
-    this.draggable = true,
-    this.interactible = true,
-    this.dragFeedbackSize = 2.0,
-    this.dragFeedbackOffset = const Offset(0.0, -1.0),
-    this.onTap,
-    this.onDragStarted,
-    this.onDragCancelled,
-    this.onDragEnd,
-  });
-
+  final void Function(DraggableDetails)? onDragEnd,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!interactible) return IgnorePointer(child: child);
     Widget piece = GestureDetector(
-      child: child,
       onTap: onTap,
+      child: child,
     );
     if (!draggable) return piece;
 
@@ -72,8 +60,7 @@ class Piece extends StatelessWidget {
 
         return Draggable<PartialMove>(
           data: move,
-          child: FittedBox(child: piece),
-          hitTestBehavior: HitTestBehavior.translucent,
+          hitTestBehavior: .translucent,
           feedback: Transform.translate(
             offset: Offset(
               ((dragFeedbackOffset.dx - 1) * fbSize) / 2,
@@ -94,6 +81,7 @@ class Piece extends StatelessWidget {
           onDraggableCanceled: (_, _) => onDragCancelled?.call(),
           onDragEnd: onDragEnd,
           maxSimultaneousDrags: 1,
+          child: FittedBox(child: piece),
         );
       },
     );

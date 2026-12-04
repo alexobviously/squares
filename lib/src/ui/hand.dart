@@ -2,87 +2,68 @@ import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// A hand of pieces to drop from, such as in Crazyhouse.
-class Hand extends StatelessWidget {
-  // The size (width/height) of one square.
-  final double squareSize;
+class const HandWidget({
+  super.key,
+
+  /// The size (width/height) of one square.
+  required final double squareSize,
 
   /// Whether to stack duplicate pieces, or lay them out individually.
-  final bool stackPieces;
+  final bool stackPieces = true,
 
   /// The theme to derive colours from.
-  final BoardTheme theme;
+  final BoardTheme theme = .blueGrey,
 
   /// The set of widgets to use for pieces on the board.
-  final PieceSet pieceSet;
+  required final PieceSet pieceSet,
 
   /// A list of the pieces in the hand. These should be single character piece symbols.
   /// Uppercase symbols will be white, lowercase ones will be black.
-  final List<String> pieces;
+  final List<String> pieces = const [],
 
   /// A list of the piece types that should be fixed in the hand. These will always be
   /// present in the hand, in dulled form, even if there are no pieces of their type available.
-  final List<String> fixedPieces;
+  final List<String> fixedPieces = const [],
 
   /// If true, the number of available pieces will be displayed in a small
   /// badge above each piece.
-  final bool showCounts;
+  final bool showCounts = true,
 
   /// Position of piece count badges.
-  final BadgePosition badgePosition;
+  final BadgePosition badgePosition = const .topEnd(),
 
   /// The style of the piece count badges.
-  final BadgeStyle badgeStyle;
+  final BadgeStyle badgeStyle = const .new(),
 
   /// Optional custom builder for piece count badges. If provided, this is used
   /// instead of the built-in [PieceBadge].
   final Widget Function(BuildContext context, int count, Widget child)?
-      badgeBuilder;
+      badgeBuilder,
 
   /// Alignment of piece widgets in the main row.
-  final MainAxisAlignment mainAxisAlignment;
+  final MainAxisAlignment mainAxisAlignment = .start,
 
   /// Called when the piece is tapped.
-  final void Function(String)? onTap;
+  final void Function(String)? onTap,
 
   /// Called when a drag is started.
-  final void Function(String)? onDragStarted;
+  final void Function(String)? onDragStarted,
 
   /// Called when a drag is cancelled.
-  final void Function(String)? onDragCancelled;
+  final void Function(String)? onDragCancelled,
 
   /// Called when a drag ends, i.e. it was dropped on a target.
-  final void Function(String, DraggableDetails)? onDragEnd;
+  final void Function(String, DraggableDetails)? onDragEnd,
 
   /// The size of pieces being dragged will be multiplied by this.
   /// 1.5 is a good value for mobile, but 1.0 is preferable for web.
-  final double dragFeedbackSize;
+  final double dragFeedbackSize = 2.0,
 
   /// A vector to offset the position of dragged pieces by, relative to the size of the piece.
   /// No offset is recommended for web, and Offset(0,-1) for mobile, in which case
   /// the bottom of the piece will be anchored to the finger.
-  final Offset dragFeedbackOffset;
-
-  const Hand({
-    super.key,
-    required this.squareSize,
-    this.stackPieces = true,
-    this.theme = BoardTheme.blueGrey,
-    required this.pieceSet,
-    this.pieces = const [],
-    this.fixedPieces = const [],
-    this.showCounts = true,
-    this.badgePosition = const BadgePosition.topEnd(),
-    this.badgeStyle = const BadgeStyle(),
-    this.badgeBuilder,
-    this.mainAxisAlignment = MainAxisAlignment.start,
-    this.onTap,
-    this.onDragStarted,
-    this.onDragCancelled,
-    this.onDragEnd,
-    this.dragFeedbackSize = 2.0,
-    this.dragFeedbackOffset = const Offset(0.0, -1.0),
-  });
-
+  final Offset dragFeedbackOffset = const Offset(0.0, -1.0),
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Map<String, int> pieceMap = {};
@@ -107,7 +88,7 @@ class Hand extends StatelessWidget {
       }
       squares.add(piece);
     });
-    return Container(
+    return SizedBox(
       height: squareSize,
       child: Row(
         mainAxisAlignment: mainAxisAlignment,
@@ -134,8 +115,7 @@ class Hand extends StatelessWidget {
             width: squareSize,
             height: squareSize,
           );
-    final p = Piece(
-      child: piece,
+    return PieceWidget(
       draggable: count > 0,
       move: PartialMove(
         from: Squares.hand,
@@ -147,7 +127,7 @@ class Hand extends StatelessWidget {
       onDragEnd: (details) => onDragEnd?.call(symbol, details),
       dragFeedbackSize: dragFeedbackSize,
       dragFeedbackOffset: dragFeedbackOffset,
+      child: piece,
     );
-    return p;
   }
 }

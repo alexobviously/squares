@@ -65,7 +65,7 @@ class _BoardEditorViewState extends State<BoardEditorView> {
             return Column(
               children: [
                 Expanded(
-                  child: Board(
+                  child: BoardWidget(
                     state: state,
                     size: size,
                     pieceSet: gm.pieceSet,
@@ -149,7 +149,7 @@ class _BoardEditorViewState extends State<BoardEditorView> {
           builder: (context, constraints) {
             double width = constraints.maxWidth;
             double squareSize = width / pieces.length;
-            return Hand(
+            return HandWidget(
               theme: gm.theme,
               pieceSet: gm.pieceSet,
               pieces: pieces,

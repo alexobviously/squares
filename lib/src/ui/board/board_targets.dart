@@ -2,44 +2,35 @@ part of 'board.dart';
 
 /// The target layer of a board.
 /// Contains the invisible widgets that handle gestures.
-class BoardTargets extends StatelessWidget {
+class const BoardTargets({
+  super.key,
+
   /// Dimensions of the board.
-  final BoardSize size;
+  final BoardSize size = .standard,
 
   /// Determines which way around the board is facing.
   /// 0 (white) will place the white pieces at the bottom,
   /// and 1 will place the black pieces there.
-  final int orientation;
+  final int orientation = Squares.white,
 
   /// Called when a square is tapped.
   /// Note that if a piece is above this square, it will absorb the tap, so both
   /// [onTap] functions need to be handled.
-  final Function(int)? onTap;
+  final Function(int)? onTap,
 
   /// Called when a piece moves over a new square. This includes external pieces,
   /// such as those that came from hands.
-  final bool Function(PartialMove, int)? validateDrag;
+  final bool Function(PartialMove, int)? validateDrag,
 
   /// Called when a square accepts a piece dragged onto it.
-  final void Function(PartialMove, int)? acceptDrag;
+  final void Function(PartialMove, int)? acceptDrag,
 
   /// Called when a draggable leaves a square.
-  final void Function(PartialMove, int)? onDragLeave;
+  final void Function(PartialMove, int)? onDragLeave,
 
   /// Builds feedback for squares being hovered over by a dragged piece.
-  final DragTargetFeedback? feedback;
-
-  const BoardTargets({
-    super.key,
-    this.size = BoardSize.standard,
-    this.orientation = Squares.white,
-    this.onTap,
-    this.validateDrag,
-    this.acceptDrag,
-    this.onDragLeave,
-    this.feedback,
-  });
-
+  final DragTargetFeedback? feedback,
+}) extends StatelessWidget {
   bool _validateDrag(PartialMove? move, int to) {
     if (move == null || validateDrag == null) return false;
     return validateDrag!(move, to);
@@ -75,7 +66,7 @@ class BoardTargets extends StatelessWidget {
       builder: (context, accepted, rejected) {
         return GestureDetector(
           onTap: () => onTap?.call(id),
-          behavior: HitTestBehavior.opaque,
+          behavior: .opaque,
           child: SizedBox(
             width: squareSize,
             height: squareSize,

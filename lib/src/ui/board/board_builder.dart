@@ -6,33 +6,30 @@ typedef SquareBuilder = Widget? Function(int rank, int file, double squareSize);
 /// A function to build a widget from [index] and [squareSize].
 typedef IndexSquareBuilder = Widget? Function(int index, double squareSize);
 
-///  Builds a grid of widgets of [size], according to [builder].
-class BoardBuilder extends StatelessWidget {
+/// Builds a grid of widgets of [size], according to [builder].
+class const BoardBuilder({
+  super.key,
+
   /// A function to build a widget from [rank], [file] and [squareSize].
-  final SquareBuilder builder;
+  required final SquareBuilder builder,
 
   /// The size of the board.
-  final BoardSize size;
+  final BoardSize size = .standard,
 
   /// If false, elements will not necessarily be aligned to their squares.
-  final bool forceSquareAlignment;
-
-  const BoardBuilder({
-    super.key,
-    required this.builder,
-    this.size = BoardSize.standard,
-    this.forceSquareAlignment = true,
-  });
-
+  final bool forceSquareAlignment = true,
+}) extends StatelessWidget {
   /// Alternative way to build a `BoardBuilder`, using an [index] instead of
   /// [rank] and [file].
-  factory BoardBuilder.index({
+  factory index({
+    Key? key,
     required IndexSquareBuilder builder,
-    BoardSize size = BoardSize.standard,
+    BoardSize size = .standard,
     bool forceSquareAlignment = true,
     int orientation = Squares.white,
   }) =>
       BoardBuilder(
+        key: key,
         builder: (rank, file, squareSize) =>
             builder(size.square(rank, file, orientation), squareSize),
         size: size,

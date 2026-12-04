@@ -180,13 +180,13 @@ class _BoardControllerState extends State<BoardController> {
 
   @override
   Widget build(BuildContext context) {
-    return Board(
+    return BoardWidget(
       state: widget.state,
       playState: widget.playState,
       pieceSet: widget.pieceSet,
       theme: widget.theme,
       size: widget.size,
-      markerTheme: widget.markerTheme,
+      markerTheme: widget.markerTheme ?? .basic,
       draggable: widget.draggable,
       dragFeedbackSize: widget.dragFeedbackSize,
       dragFeedbackOffset: widget.dragFeedbackOffset,
