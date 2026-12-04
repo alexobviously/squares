@@ -2,8 +2,8 @@ import 'package:bishop/bishop.dart' as bp;
 import 'package:squares/squares.dart';
 
 extension SquaresGameExtensions on bp.Game {
-  /// Gets the current [GameState].
-  GameState get gameState => gameOver ? .finished : .playing;
+  /// Gets the current [SquaresGameState].
+  SquaresGameState get gameState => gameOver ? .finished : .playing;
 
   /// Builds a [BoardState] from the current state of the game in O(1),
   /// using [BoardSize.denseIndex] without algebraic string round-tripping.
@@ -81,11 +81,18 @@ extension SquaresGameExtensions on bp.Game {
   /// Gets all the available moves (in [BoardMove] format) for [player].
   /// If it's [player]'s turn, this will generate legal moves, and if not it
   /// will generate premoves.
-  List<BoardMove> squaresMoves(Colour player, {bool allowPremoves = true}) =>
-      movesForPlayer(
-        player,
-        allowPremoves: allowPremoves,
-      ).map(squaresMove).toList();
+  List<BoardMove> squaresMoves(Colour player, {bool allowPremoves = true}) {
+    final bool isLegalForCurrentState = turn == player;
+    return movesForPlayer(
+      player,
+      allowPremoves: allowPremoves,
+    ).map(
+      (m) => squaresMove(
+        m,
+        stateHash: isLegalForCurrentState ? state.hash : null,
+      ),
+    ).toList();
+  }
 
   /// Returns the move history in [BoardMove] format.
   List<BoardMove> get squaresHistory => history
@@ -94,13 +101,17 @@ extension SquaresGameExtensions on bp.Game {
       .toList();
 
   /// Converts a Bishop [move] to a [BoardMove] in O(1).
-  BoardMove squaresMove(bp.Move move) => .fromBishop(move, variant);
+  BoardMove squaresMove(bp.Move move, {int? stateHash}) =>
+      .fromBishop(move, variant, stateHash: stateHash);
 
   /// Converts a [BoardMove] to a Bishop [bp.Move].
-  /// Uses [BoardMove.bishopMove] directly in O(1) when available; otherwise
-  /// falls back to algebraic lookup. Returns null if the move is not valid.
+  /// Uses [BoardMove.bishopMove] directly in O(1) when it was generated as a
+  /// legal move for the current [state.hash]; otherwise resolves against the
+  /// current legal moves via algebraic lookup. Returns null if not valid.
   bp.Move? bishopMove(BoardMove move) {
-    if (move.bishopMove != null) return move.bishopMove;
+    if (move.bishopMove != null && move.stateHash == state.hash) {
+      return move.bishopMove;
+    }
     String alg = size.moveToAlgebraic(move);
     return getMove(alg);
   }

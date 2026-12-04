@@ -27,8 +27,14 @@ class const BoardMove({
   final bool pass = false,
 
   /// Optional reference to the underlying Bishop move this was derived from,
-  /// enabling O(1) execution without regenerating legal moves.
+  /// enabling O(1) execution without regenerating legal moves when [stateHash]
+  /// matches the current position.
   final bp.Move? bishopMove,
+
+  /// Zobrist hash of the Bishop state for which [bishopMove] was generated as
+  /// a legal move. Ensures stale moves and premoves are always re-validated
+  /// against the current position instead of executing a stale [bishopMove].
+  final int? stateHash,
 }) {
   this
     : assert(
@@ -38,7 +44,14 @@ class const BoardMove({
 
   /// Creates a [BoardMove] directly from a Bishop [move] and [variant] in O(1),
   /// without algebraic string round-tripping.
-  factory fromBishop(bp.Move move, bp.BuiltVariant variant) {
+  ///
+  /// Pass [stateHash] only when [move] was generated as a legal move for that
+  /// exact position (never for premoves).
+  factory fromBishop(
+    bp.Move move,
+    bp.BuiltVariant variant, {
+    int? stateHash,
+  }) {
     final size = variant.boardSize;
 
     String pieceSymbol(bp.PieceKind kind) =>
@@ -54,12 +67,14 @@ class const BoardMove({
         to: Squares.invalid,
         pass: true,
         bishopMove: move,
+        stateHash: stateHash,
       ),
       bp.DropMove(:final to, :final piece) => BoardMove(
         from: Squares.hand,
         to: size.denseIndex(to),
         piece: pieceSymbol(piece),
         bishopMove: move,
+        stateHash: stateHash,
       ),
       bp.GatingMove(:final child, :final dropPiece, :final dropOnRookSquare) =>
         BoardMove(
@@ -73,6 +88,7 @@ class const BoardMove({
               ? size.denseIndex(child.castlingPieceSquare!)
               : size.denseIndex(move.from),
           bishopMove: move,
+          stateHash: stateHash,
         ),
       bp.StandardMove() => BoardMove(
         from: move.from.isHand ? Squares.hand : size.denseIndex(move.from),
@@ -80,6 +96,7 @@ class const BoardMove({
         promo: move.promotion ? pieceSymbol(move.promoPiece!) : null,
         piece: move.dropPiece != null ? pieceSymbol(move.dropPiece!) : null,
         bishopMove: move,
+        stateHash: stateHash,
       ),
       _ => BoardMove(
         from: move.from.isHand
@@ -89,6 +106,7 @@ class const BoardMove({
                   : size.denseIndex(move.from)),
         to: move.to.isInvalid ? Squares.invalid : size.denseIndex(move.to),
         bishopMove: move,
+        stateHash: stateHash,
       ),
     };
   }

@@ -124,7 +124,7 @@ bool _nestedListEquals<T>(List<List<T>> a, List<List<T>> b) {
   return true;
 }
 
-enum GameState {
+enum SquaresGameState {
   idle,
   playing,
   finished,
