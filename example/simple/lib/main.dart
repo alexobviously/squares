@@ -43,27 +43,36 @@ class _HomePageState extends State<HomePage> {
   void _resetGame([bool ss = true]) {
     game = Game(variant: .standard());
     state = game.squaresState(player);
+    aiThinking = false;
     if (ss) setState(() {});
+    if (state.state == .theirTurn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAiMove());
+    }
   }
 
   void _flipBoard() => setState(() => flipBoard = !flipBoard);
 
-  void _onMove(Move move) async {
+  void _onMove(Move move) {
     bool result = game.makeMove(move);
     if (result) {
       setState(() => state = game.squaresState(player));
     }
-    if (state.state == .theirTurn && !aiThinking) {
-      setState(() => aiThinking = true);
-      await Future.delayed(
-        Duration(milliseconds: Random().nextInt(4750) + 250),
-      );
-      game.makeRandomMove();
-      setState(() {
-        aiThinking = false;
-        state = game.squaresState(player);
-      });
-    }
+    _maybeAiMove();
+  }
+
+  Future<void> _maybeAiMove() async {
+    if (state.state != .theirTurn || aiThinking) return;
+    final currentGame = game;
+    setState(() => aiThinking = true);
+    await Future.delayed(
+      Duration(milliseconds: Random().nextInt(4750) + 250),
+    );
+    if (!mounted || game != currentGame) return;
+    game.makeRandomMove();
+    setState(() {
+      aiThinking = false;
+      state = game.squaresState(player);
+    });
   }
 
   @override
