@@ -52,7 +52,7 @@ class BoardBackground extends StatelessWidget {
 
     Color squareColour = config.drawNormalSquares
         ? (((rank + file) % 2 == 0) ? theme.lightSquare : theme.darkSquare)
-        : Colors.transparent;
+        : const Color(0x00000000);
     if (config.drawHighlightedSquares && highlights.containsKey(id)) {
       squareColour = Color.alphaBlend(
         theme.highlight(highlights[id]!),
@@ -60,9 +60,9 @@ class BoardBackground extends StatelessWidget {
       );
     }
     if (config.opacity != null &&
-        (squareColour.opacity >= 1.0 || config.modifyTranslucentOpacity)) {
+        (squareColour.a >= 1.0 || config.modifyTranslucentOpacity)) {
       squareColour =
-          squareColour.withOpacity(squareColour.opacity * config.opacity!);
+          squareColour.withValues(alpha: squareColour.a * config.opacity!);
     }
 
     Widget? marker;

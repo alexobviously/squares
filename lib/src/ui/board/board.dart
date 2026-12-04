@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 part 'board_background.dart';
@@ -161,7 +161,7 @@ class Board extends StatelessWidget {
           double squareSize = constraints.maxWidth / size.h;
           return Stack(
             children: [
-              if (background != null) background!,
+              ?background,
               BoardBackground(
                 config: backgroundConfig,
                 size: size,

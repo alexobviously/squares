@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// A popup widget used to select pieces to be used for promotion, or for gating.

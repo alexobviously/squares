@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// An overlay that displays the square numbers. Primarily for debugging.
@@ -37,8 +37,7 @@ class SquareNumberOverlay extends StatelessWidget {
         child: Container(
           decoration: showCircle
               ? BoxDecoration(
-                  color:
-                      circleColour ?? Theme.of(context).scaffoldBackgroundColor,
+                  color: circleColour ?? const Color(0xffffffff),
                   borderRadius: BorderRadius.circular(size / 2),
                 )
               : null,

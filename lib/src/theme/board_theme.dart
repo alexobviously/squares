@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// Describes a colour scheme to be used by a `Board`.
@@ -66,7 +66,7 @@ class BoardTheme {
     lightSquare: Color(0xfff0d9b6),
     darkSquare: Color(0xffb58863),
     check: Color(0xffeb5160),
-    checkmate: Colors.orange,
+    checkmate: Color(0xffff9800),
     previous: Color(0x809cc700),
     selected: Color(0x8014551e),
     premove: Color(0x80141e55),
@@ -77,7 +77,7 @@ class BoardTheme {
     lightSquare: Color(0xffdee3e6),
     darkSquare: Color(0xff788a94),
     check: Color(0xffeb5160),
-    checkmate: Colors.orange,
+    checkmate: Color(0xffff9800),
     previous: Color(0x809bc700),
     selected: Color(0x8014551e),
     premove: Color(0x807b56b3),
@@ -88,7 +88,7 @@ class BoardTheme {
     lightSquare: Color(0xffeef0c7),
     darkSquare: Color(0xffe27c78),
     check: Color(0xffcb3927),
-    checkmate: Colors.blue,
+    checkmate: Color(0xff2196f3),
     previous: Color(0xff6ad1eb),
     selected: Color(0x8014551e),
     premove: Color(0x807b56b3),

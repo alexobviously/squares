@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 // See the example project for a demonstration of how to create a PieceSet with flutter_svg.
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Builds a sliding animation for [child], presumably a piece.
 class MoveAnimation extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/src/model/types.dart';
 
 part 'corners_marker.dart';

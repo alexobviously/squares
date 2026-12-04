@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 /// Defines a builder function for a widget that will be displayed when a piece
@@ -112,8 +112,8 @@ class ColourDragTargetFeedback extends SimpleDragTargetFeedback {
     EdgeInsetsGeometry? margin,
   }) =>
       ColourDragTargetFeedback(
-        valid: theme.selected.withOpacity(0.2),
-        invalid: theme.check.withOpacity(0.1),
+        valid: theme.selected.withValues(alpha: 0.2),
+        invalid: theme.check.withValues(alpha: 0.1),
         shape: shape,
         margin: margin,
       );

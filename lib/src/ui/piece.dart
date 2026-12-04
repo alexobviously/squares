@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
 class Piece extends StatelessWidget {
@@ -91,7 +91,7 @@ class Piece extends StatelessWidget {
             child: piece,
           ),
           onDragStarted: onDragStarted,
-          onDraggableCanceled: (_, __) => onDragCancelled?.call(),
+          onDraggableCanceled: (_, _) => onDragCancelled?.call(),
           onDragEnd: onDragEnd,
           maxSimultaneousDrags: 1,
         );

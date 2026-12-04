@@ -89,8 +89,8 @@ class BoardTargets extends StatelessWidget {
           ),
         );
       },
-      onWillAccept: (from) => _validateDrag(from, id),
-      onAccept: (from) => _acceptDrag(from, id),
+      onWillAcceptWithDetails: (details) => _validateDrag(details.data, id),
+      onAcceptWithDetails: (details) => _acceptDrag(details.data, id),
       onLeave: (from) => _onDragLeave(from, id),
     );
   }

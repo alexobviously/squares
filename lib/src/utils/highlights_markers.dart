@@ -28,8 +28,8 @@ Map<int, HighlightType> generateHighlights({
       ? HighlightType.selected
       : HighlightType.premove;
   Map<int, HighlightType> highlights = {
-    if (selection != null) selection: selectionColour,
-    if (target != null) target: selectionColour,
+    ?selection: selectionColour,
+    ?target: selectionColour,
     if (state.lastFrom != null &&
         state.lastFrom != selection &&
         state.lastFrom != target)

@@ -4,7 +4,8 @@ version: 1.2.1
 repository: https://github.com/alexobviously/squares
 
 environment:
-  sdk: '>=3.0.2 <4.0.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
@@ -16,7 +17,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  lints: ^2.0.0
+  lints: ^6.1.0
 
 flutter:
   assets:

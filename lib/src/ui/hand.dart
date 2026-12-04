@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:badges/badges.dart' as badges;
 // todo: switch to material's built in badge
 import 'package:squares/squares.dart';
@@ -96,7 +96,7 @@ class Hand extends StatelessWidget {
           badgeStyle: badgeStyle,
           badgeContent: Text(
             '$n',
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Color(0xffffffff)),
           ),
           child: piece,
         );

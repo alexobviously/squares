@@ -6,17 +6,18 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 0.1.0
 
 environment:
-  sdk: '>=3.0.2 <4.0.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
-  bishop: ^1.2.10
-  cupertino_icons: ^1.0.2
+  bishop: ^1.4.4
+  cupertino_icons: ^2.0.0
   squares:
-      path: ../../
-  square_bishop: ^0.2.15
+    path: ../../
+  square_bishop: ^0.3.0
 
 dependency_overrides:
   squares:
@@ -26,7 +27,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^2.0.1
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true

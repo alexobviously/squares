@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A version of [AnimatedContainer] that only animates its decorations.
 class AnimatedDecorationContainer extends ImplicitlyAnimatedWidget {
