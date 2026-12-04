@@ -3,6 +3,8 @@
 - Dropped dependencies on material, the `badges` package (implemented a small custom one for hands), and `equatable` (implemented equality in class definitions).
 - BREAKING: Coupled directly to `bishop` (`^2.0.1`) and folded `square_bishop` into `squares` (`SquaresState`, `SquaresGameExtensions`, `buildSquaresState`). Uses `bishop`'s `BoardSize`, `BuiltVariant`, `Colour`, `Move`, and `GameResult` types directly (removing `squares`'s duplicate `BoardSize`/`Move` classes and algebraic string round-tripping), resolves premoves against current legal moves inside `BoardController`, and removes deprecated 1.x constants (`WHITE`, `BLACK`, `HAND`, `BoardState.player`, `firstWhereOrNull`).
 - Renamed all widgets from e.g. `Piece` to `PieceWidget` for clarity.
+- Optimised board rendering: added `BoardScope` / `BoardLayoutBuilder` to share `squareSize` from a single `LayoutBuilder` (with standalone fallback), replaced `BoardBackground`'s per-square `AnimatedDecorationContainer` grid with a single `CustomPaint` + single-controller highlight cross-fade, and switched `BoardPieces` to a `Positioned` `Stack` mounting only occupied squares.
+- Added tests lol
 
 
 ### 1.2.1

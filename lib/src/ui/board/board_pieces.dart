@@ -1,6 +1,6 @@
 part of 'board.dart';
 
-/// The piece layer for a board. Contains pieces and empty boxes.
+/// The piece layer for a board. Positions widgets only for occupied squares.
 class const BoardPieces({
   super.key,
 
@@ -81,27 +81,46 @@ class _BoardPiecesState extends State<BoardPieces> {
   Widget build(BuildContext context) {
     return IgnorePointer(
       ignoring: widget.ignoreGestures,
-      child: BoardBuilder(
+      child: BoardLayoutBuilder(
         size: widget.size,
-        builder: (rank, file, squareSize) =>
-            _piece(context, rank, file, squareSize),
+        builder: (context, squareSize) {
+          final board = widget.state.board;
+          final count = board.length < widget.size.numSquares
+              ? board.length
+              : widget.size.numSquares;
+          return SizedBox(
+            width: squareSize * widget.size.h,
+            height: squareSize * widget.size.v,
+            child: Stack(
+              clipBehavior: .none,
+              children: [
+                for (int id = 0; id < count; id++)
+                  if (board[id].isNotEmpty)
+                    _positionedPiece(context, id, board[id], squareSize),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _piece(BuildContext context, int rank, int file, double squareSize) {
-    int id = widget.size.denseSquare(rank, file, widget.state.orientation);
-    String symbol = widget.state.board.length > id
-        ? widget.state.board[id]
-        : '';
-    Widget piece = symbol.isNotEmpty
-        ? widget.pieceSet.piece(context, symbol)
-        : Container();
-    Colour? player = symbol.isEmpty ? null : playerForPiece(symbol);
-    bool draggable =
-        widget.draggable &&
-        player != null &&
-        widget.dragPermissions.forPlayer(player);
+  Widget _positionedPiece(
+    BuildContext context,
+    int id,
+    String symbol,
+    double squareSize,
+  ) {
+    int rank = id ~/ widget.size.h;
+    int file = id % widget.size.h;
+    if (widget.state.orientation == .black) {
+      rank = widget.size.v - rank - 1;
+      file = widget.size.h - file - 1;
+    }
+
+    final Colour player = playerForPiece(symbol);
+    final bool draggable =
+        widget.draggable && widget.dragPermissions.forPlayer(player);
     final p = SizedBox(
       width: squareSize,
       height: squareSize,
@@ -120,17 +139,19 @@ class _BoardPiecesState extends State<BoardPieces> {
           onDragStarted: () => _onDragStarted(id),
           onDragCancelled: () => _onDragCancelled(id),
           onDragEnd: (details) => _onDragEnd(id, details),
-          child: piece,
+          child: widget.pieceSet.piece(context, symbol),
         ),
       ),
     );
+
+    Widget child = p;
     if (widget.state.lastTo == id &&
+        widget.state.lastFrom != null &&
         widget.state.lastFrom != Squares.hand &&
-        symbol.isNotEmpty &&
         widget.animatePieces &&
         animate) {
       int orientation = widget.state.orientation == .white ? 1 : -1;
-      return MoveAnimation(
+      child = MoveAnimation(
         x:
             -widget.size
                 .fileDiff(widget.state.lastFrom!, widget.state.lastTo!)
@@ -146,7 +167,15 @@ class _BoardPiecesState extends State<BoardPieces> {
         child: p,
       );
     }
-    return p;
+
+    return Positioned(
+      key: ValueKey(id),
+      left: file * squareSize,
+      top: rank * squareSize,
+      width: squareSize,
+      height: squareSize,
+      child: child,
+    );
   }
 
   void _onDragStarted(int id) {

@@ -37,29 +37,24 @@ class const BoardBuilder({
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: size.aspectRatio,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          double squareSize = constraints.maxWidth / size.h;
-          return Column(
+    return BoardLayoutBuilder(
+      size: size,
+      builder: (context, squareSize) => Column(
+        children: List.generate(
+          size.v,
+          (rank) => Row(
             children: List.generate(
-              size.v,
-              (rank) => Row(
-                children: List.generate(
-                  size.h,
-                  (file) => forceSquareAlignment
-                      ? SizedBox(
-                          width: squareSize,
-                          height: squareSize,
-                          child: builder(rank, file, squareSize),
-                        )
-                      : builder(rank, file, squareSize) ?? Container(),
-                ),
-              ),
+              size.h,
+              (file) => forceSquareAlignment
+                  ? SizedBox(
+                      width: squareSize,
+                      height: squareSize,
+                      child: builder(rank, file, squareSize),
+                    )
+                  : builder(rank, file, squareSize) ?? Container(),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

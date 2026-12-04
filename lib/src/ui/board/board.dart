@@ -5,6 +5,7 @@ import 'package:squares/squares.dart';
 part 'board_background.dart';
 part 'board_builder.dart';
 part 'board_pieces.dart';
+part 'board_scope.dart';
 part 'board_targets.dart';
 
 /// The visual representation of the board. Can be used by itself to simply display
@@ -128,72 +129,77 @@ class const BoardWidget({
       child: LayoutBuilder(
         builder: (context, constraints) {
           double squareSize = constraints.maxWidth / size.h;
-          return Stack(
-            children: [
-              ?background,
-              BoardBackground(
-                config: backgroundConfig,
-                size: size,
-                orientation: state.orientation,
-                theme: theme,
-                highlights: generateHighlights(
-                  state: state,
-                  selection: selection,
-                  target: target,
-                  playState: playState,
-                ),
-                markers: generateMarkers(
-                  state: state,
-                  squares: markers,
-                  colour: playState != .theirTurn ? .selected : .premove,
-                ),
-                markerTheme: markerTheme,
-              ),
-              if (labelConfig.showLabels)
-                LabelOverlay(
-                  config: labelConfig,
+          return BoardScope(
+            squareSize: squareSize,
+            size: size,
+            orientation: state.orientation,
+            child: Stack(
+              children: [
+                ?background,
+                BoardBackground(
+                  config: backgroundConfig,
                   size: size,
                   orientation: state.orientation,
                   theme: theme,
+                  highlights: generateHighlights(
+                    state: state,
+                    selection: selection,
+                    target: target,
+                    playState: playState,
+                  ),
+                  markers: generateMarkers(
+                    state: state,
+                    squares: markers,
+                    colour: playState != .theirTurn ? .selected : .premove,
+                  ),
+                  markerTheme: markerTheme,
                 ),
-              BoardTargets(
-                size: size,
-                orientation: state.orientation,
-                onTap: onTap,
-                validateDrag: validateDrag,
-                acceptDrag: acceptDrag,
-                feedback: dragTargetFeedback,
-              ),
-              ...underlays,
-              BoardPieces(
-                pieceSet: pieceSet,
-                state: state,
-                size: size,
-                draggable: draggable,
-                dragFeedbackSize: dragFeedbackSize,
-                dragFeedbackOffset: dragFeedbackOffset,
-                onTap: onTap,
-                onDragStarted: onTap,
-                onDragCancelled: onDragCancel,
-                animatePieces: animatePieces,
-                animationDuration: animationDuration,
-                animationCurve: animationCurve,
-                ignoreGestures: externalDrag,
-                piecePadding: piecePadding,
-                dragPermissions: dragPermissions,
-              ),
-              ...overlays,
-              for (PieceSelectorData data in pieceSelectors)
-                PositionedPieceSelector(
-                  data: data,
-                  boardState: state,
-                  boardSize: size,
-                  theme: theme,
+                if (labelConfig.showLabels)
+                  LabelOverlay(
+                    config: labelConfig,
+                    size: size,
+                    orientation: state.orientation,
+                    theme: theme,
+                  ),
+                BoardTargets(
+                  size: size,
+                  orientation: state.orientation,
+                  onTap: onTap,
+                  validateDrag: validateDrag,
+                  acceptDrag: acceptDrag,
+                  feedback: dragTargetFeedback,
+                ),
+                ...underlays,
+                BoardPieces(
                   pieceSet: pieceSet,
-                  squareSize: squareSize,
-                  onTap: (i) => onPieceSelected?.call(data, i),
+                  state: state,
+                  size: size,
+                  draggable: draggable,
+                  dragFeedbackSize: dragFeedbackSize,
+                  dragFeedbackOffset: dragFeedbackOffset,
+                  onTap: onTap,
+                  onDragStarted: onTap,
+                  onDragCancelled: onDragCancel,
+                  animatePieces: animatePieces,
+                  animationDuration: animationDuration,
+                  animationCurve: animationCurve,
+                  ignoreGestures: externalDrag,
+                  piecePadding: piecePadding,
+                  dragPermissions: dragPermissions,
                 ),
-            ],
+                ...overlays,
+                for (PieceSelectorData data in pieceSelectors)
+                  PositionedPieceSelector(
+                    data: data,
+                    boardState: state,
+                    boardSize: size,
+                    theme: theme,
+                    pieceSet: pieceSet,
+                    squareSize: squareSize,
+                    onTap: (i) => onPieceSelected?.call(data, i),
+                  ),
+              ],
+            ),
           );
         },
       ),
