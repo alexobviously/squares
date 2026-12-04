@@ -21,14 +21,10 @@ class GameController() extends Cubit<GameState> {
       emit(.initial());
       return;
     }
-    BoardSize size = game!.size;
-
     bool canMove =
         game!.turn == humanPlayer || opponentType == .human;
-    List<bishop.Move> bishopMoves =
+    List<Move> moves =
         canMove ? game!.generateLegalMoves() : game!.generatePremoves();
-    List<BoardMove> moves =
-        bishopMoves.map((m) => game!.squaresMove(m)).toList();
     BoardState board = game!.boardState(state.board.orientation);
     PlayState playState = game!.gameOver
         ? .finished
@@ -37,11 +33,11 @@ class GameController() extends Cubit<GameState> {
       GameState(
         state: playState,
         thinking: thinking,
-        size: size,
+        variant: game!.variant,
         board: board,
         moves: moves,
         hands: game!.handSymbols,
-        history: game!.squaresHistory,
+        history: game!.history.map((e) => e.move).nonNulls.toList(),
         result: game!.result,
       ),
     );
@@ -66,9 +62,9 @@ class GameController() extends Cubit<GameState> {
     }
   }
 
-  void makeMove(BoardMove move) {
+  void makeMove(Move move) {
     if (game == null) return;
-    if (!game!.makeSquaresMove(move)) {
+    if (!game!.makeMove(move)) {
       print('move $move not found');
     } else {
       emitState();
@@ -125,36 +121,37 @@ Future<bishop.EngineResult> engineSearch(bishop.Game game) async {
 
 class const GameState({
   required final PlayState state,
-  required final BoardSize size,
+  required final BuiltVariant variant,
   required final BoardState board,
-  required final List<BoardMove> moves,
+  required final List<Move> moves,
   final List<List<String>> hands = const [[], []],
   final bool thinking = false,
-  final List<BoardMove> history = const [],
+  final List<Move> history = const [],
   final bishop.GameResult? result,
 }) extends Equatable {
+  BoardSize get size => variant.boardSize;
   bool get canMove => state == .ourTurn;
 
   factory initial() => GameState(
         state: .observing,
-        size: .standard,
+        variant: BuiltVariant.fromData(Variant.standard()),
         board: .empty(),
         moves: const [],
       );
 
   GameState copyWith({
     PlayState? state,
-    BoardSize? size,
+    BuiltVariant? variant,
     BoardState? board,
-    List<BoardMove>? moves,
+    List<Move>? moves,
     List<List<String>>? hands,
     bool? thinking,
-    List<BoardMove>? history,
+    List<Move>? history,
     bishop.GameResult? result,
   }) {
     return GameState(
       state: state ?? this.state,
-      size: size ?? this.size,
+      variant: variant ?? this.variant,
       board: board ?? this.board,
       moves: moves ?? this.moves,
       hands: hands ?? this.hands,
@@ -168,7 +165,7 @@ class const GameState({
 
   @override
   List<Object?> get props =>
-      [state, size, board, moves, hands, thinking, result];
+      [state, variant, board, moves, hands, thinking, result];
   @override
   bool get stringify => true;
 }

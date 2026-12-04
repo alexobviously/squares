@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:squares/squares.dart';
 
@@ -16,20 +17,20 @@ class BoardController({
   /// Colour scheme for the board.
   final BoardTheme theme = .blueGrey,
 
-  /// Dimensions of the board.
-  final BoardSize size = .standard,
+  /// The Bishop variant being played. Defaults to standard chess.
+  BuiltVariant? variant,
 
   /// Widget builders for the various types of square highlights used.
   final MarkerTheme? markerTheme,
 
-  /// Called when a move is successfully made.
-  final void Function(BoardMove)? onMove,
+  /// Called when a legal move is made.
+  final void Function(Move)? onMove,
 
   /// Called when the premove is changed.
-  final void Function(BoardMove?)? onSetPremove,
+  final void Function(Move?)? onSetPremove,
 
-  /// Called when a premove is triggered.
-  final void Function(BoardMove)? onPremove,
+  /// Called when a premove is triggered after the opponent moves.
+  final void Function(Move)? onPremove,
 
   /// How to behave on promotion moves.
   final PromotionBehaviour promotionBehaviour = .alwaysSelect,
@@ -42,8 +43,8 @@ class BoardController({
   /// All symbols should be lower case.
   final List<String> pieceHierarchy = Squares.defaultPieceHierarchy,
 
-  /// A list of moves that can be played/premoved.
-  final List<BoardMove> moves = const [],
+  /// A list of Bishop moves that can be played/premoved.
+  final List<Move> moves = const [],
 
   /// Whether pieces should be draggable or not.
   final bool draggable = true,
@@ -102,8 +103,18 @@ class BoardController({
   /// to preserve board behaviour.
   final List<Widget> overlays = const [],
 }) extends StatefulWidget {
-  late final Map<int, List<BoardMove>> moveMap;
-  late final List<BoardMove> drops;
+  static final BuiltVariant _defaultVariant = BuiltVariant.fromData(
+    Variant.standard(),
+  );
+
+  /// The Bishop variant being played.
+  final BuiltVariant variant = variant ?? _defaultVariant;
+
+  /// Dimensions of the board, derived from [variant].
+  BoardSize get size => variant.boardSize;
+
+  late final Map<int, List<Move>> moveMap;
+  late final List<Move> drops;
 
   String get bestPiece =>
       pieceHierarchy.isNotEmpty ? pieceHierarchy.first : 'q';
@@ -118,15 +129,16 @@ class BoardController({
   this {
     moveMap = {};
     drops = [];
-    for (BoardMove m in moves) {
+    for (Move m in moves) {
       if (m.handDrop) {
         drops.add(m);
         continue;
       }
-      if (!moveMap.containsKey(m.from)) {
-        moveMap[m.from] = [m];
+      final from = m.denseFrom(this.variant);
+      if (!moveMap.containsKey(from)) {
+        moveMap[from] = [m];
       } else {
-        moveMap[m.from]!.add(m);
+        moveMap[from]!.add(m);
       }
     }
   }
@@ -138,10 +150,11 @@ class BoardController({
 class _BoardControllerState extends State<BoardController> {
   int? selection;
   int? target;
-  BoardMove? premove;
-  List<BoardMove> dests = [];
+  Move? premove;
+  List<Move> dests = [];
   List<PieceSelectorData> pieceSelectors = [];
 
+  BuiltVariant get variant => widget.variant;
   Colour get player => widget.state.playerForState(widget.playState);
 
   @override
@@ -154,6 +167,10 @@ class _BoardControllerState extends State<BoardController> {
 
   @override
   Widget build(BuildContext context) {
+    final premovePromo = premove?.promoSymbol(variant);
+    final premoveDrop = premove?.dropSymbol(variant);
+    final premoveDropSq = premove?.denseDropSquare(variant);
+
     return BoardWidget(
       state: widget.state,
       playState: widget.playState,
@@ -172,7 +189,7 @@ class _BoardControllerState extends State<BoardController> {
       selection: selection,
       target: target,
       pieceSelectors: pieceSelectors,
-      markers: dests.map((e) => e.to).toList(),
+      markers: dests.map((e) => e.denseTo(variant)).toList(),
       onTap: _onTap,
       acceptDrag: _acceptDrag,
       validateDrag: _validateDrag,
@@ -184,22 +201,22 @@ class _BoardControllerState extends State<BoardController> {
       underlays: widget.underlays,
       overlays: [
         ...widget.overlays,
-        if (premove?.promotion ?? false)
+        if (premovePromo != null)
           PieceOverlay.single(
             size: widget.size,
             orientation: widget.state.orientation,
             pieceSet: widget.pieceSet,
-            square: premove!.to,
-            piece: pieceForPlayer(premove!.promo!, widget.state.waitingPlayer),
+            square: premove!.denseTo(variant),
+            piece: pieceForPlayer(premovePromo, widget.state.waitingPlayer),
             opacity: widget.premovePieceOpacity,
           ),
-        if (premove?.drop ?? false)
+        if (premoveDrop != null && premoveDropSq != null)
           PieceOverlay.single(
             size: widget.size,
             orientation: widget.state.orientation,
             pieceSet: widget.pieceSet,
-            square: premove!.dropSquare!,
-            piece: pieceForPlayer(premove!.piece!, widget.state.waitingPlayer),
+            square: premoveDropSq,
+            piece: pieceForPlayer(premoveDrop, widget.state.waitingPlayer),
             opacity: widget.premovePieceOpacity,
           ),
       ],
@@ -212,10 +229,22 @@ class _BoardControllerState extends State<BoardController> {
       _closePieceSelectors();
     }
 
-    if (premove != null && widget.onPremove != null) {
-      final premove = this.premove!;
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => widget.onPremove!(premove));
+    // If only the orientation changed while waiting on the opponent, preserve
+    // any queued premove and target highlight.
+    if (widget.playState == .theirTurn &&
+        lastState.turn == widget.state.turn &&
+        listEquals(lastState.board, widget.state.board)) {
+      return;
+    }
+
+    if (premove != null &&
+        widget.playState == .ourTurn &&
+        widget.onPremove != null) {
+      final resolved = widget.moves.resolvePremove(premove!);
+      if (resolved != null) {
+        WidgetsBinding.instance
+            .addPostFrameCallback((_) => widget.onPremove!(resolved));
+      }
     }
 
     if (selection != null) {
@@ -226,7 +255,7 @@ class _BoardControllerState extends State<BoardController> {
       }
     }
 
-    if (target != null) {
+    if (target != null || premove != null) {
       setState(() {
         premove = null;
         target = null;
@@ -246,31 +275,21 @@ class _BoardControllerState extends State<BoardController> {
       return _closePieceSelectors();
     }
     String? piece = data.pieces[index]?.toLowerCase();
-    final BoardMove fallback = !data.gate
-        ? BoardMove(
-            from: selection!,
-            to: data.square,
-            promo: piece,
-          )
-        : BoardMove(
-            from: selection!,
-            to: data.square,
-            piece: piece,
-            gatingSquare: data.disambiguateGating ? data.gatingSquare : null,
-          );
-    final BoardMove move = widget.moves
-            .from(selection!)
-            .to(data.square)
-            .where((m) {
-              if (!data.gate) return m.promo?.toLowerCase() == piece;
-              final gateMatches = !data.disambiguateGating ||
-                  m.gatingSquare == data.gatingSquare;
-              return m.piece?.toLowerCase() == piece && gateMatches;
-            })
-            .firstOrNull ??
-        fallback;
+    final Move? move = widget.moves
+        .fromDense(selection!, variant)
+        .toDense(data.square, variant)
+        .where((m) {
+          if (!data.gate) return m.promoSymbol(variant) == piece;
+          final gateMatches = !data.disambiguateGating ||
+              m.denseGatingSquare(variant) == data.gatingSquare;
+          return m.dropSymbol(variant) == piece && gateMatches;
+        })
+        .firstOrNull;
+    if (move == null) {
+      return _closePieceSelectors();
+    }
     if (widget.playState != .theirTurn) {
-      if (widget.onMove != null) _onMove(move);
+      _onMove(move);
     } else {
       _setPremove(move);
     }
@@ -279,11 +298,14 @@ class _BoardControllerState extends State<BoardController> {
   bool _validateDrag(PartialMove partial, int to) {
     if (partial.drop) {
       if (widget.drops.isEmpty) return false;
-      return widget.drops.to(to).withPiece(partial.piece).isNotEmpty;
+      return widget.drops
+          .toDense(to, variant)
+          .withPieceSymbol(partial.piece, variant)
+          .isNotEmpty;
     }
     if (widget.moveMap[partial.from] == null) return false;
-    BoardMove? move = widget.moveMap[partial.from]!
-        .where((m) => m.to == to)
+    Move? move = widget.moveMap[partial.from]!
+        .where((m) => m.denseTo(variant) == to)
         .firstOrNull;
     return move != null;
   }
@@ -293,14 +315,13 @@ class _BoardControllerState extends State<BoardController> {
       _onDrop(partial, to);
     } else {
       _setSelection(partial.from);
-      // afterDrag = true;
       _onTap(to);
     }
   }
 
   void _handleMoveTap(
     int square,
-    void Function(BoardMove)? onMove, [
+    void Function(Move)? onMove, [
     bool isPremove = false,
   ]) {
     if (selection == null) {
@@ -309,18 +330,18 @@ class _BoardControllerState extends State<BoardController> {
     if (selection == square) {
       return _clearSelection();
     }
-    final moves = dests.to(square);
+    final moves = dests.toDense(square, variant);
     if (moves.isEmpty) {
       return _setSelection(square);
     }
-    List<BoardMove> promoMoves = moves.promoMoves;
-    List<BoardMove> gatingMoves = moves.gatingMoves;
+    List<Move> promoMoves = moves.promoMoves;
+    List<Move> gatingMoves = moves.gatingMoves(variant);
     bool promoting = promoMoves.isNotEmpty;
     bool gating = gatingMoves.isNotEmpty;
     if (gating) {
       Set<int?> gatingSquares = {};
-      for (BoardMove m in gatingMoves) {
-        gatingSquares.add(m.gatingSquare);
+      for (Move m in gatingMoves) {
+        gatingSquares.add(m.denseGatingSquare(variant));
       }
       for (int? x in gatingSquares) {
         _openPieceSelector(
@@ -334,7 +355,7 @@ class _BoardControllerState extends State<BoardController> {
       bool showSelector = widget.promotionBehaviour == .alwaysSelect ||
           (!isPremove && widget.promotionBehaviour == .autoPremove);
       if (!showSelector) {
-        final m = promoMoves.bestPromo(widget.pieceHierarchy);
+        final m = promoMoves.bestPromo(variant, widget.pieceHierarchy);
         if (m != null) {
           return onMove?.call(m);
         }
@@ -371,14 +392,14 @@ class _BoardControllerState extends State<BoardController> {
     });
   }
 
-  void _onMove(BoardMove move) {
+  void _onMove(Move move) {
     widget.onMove?.call(move);
     _clearSelection();
   }
 
-  void _setPremove(BoardMove move) {
+  void _setPremove(Move move) {
     premove = move;
-    _setTarget(move.to);
+    _setTarget(move.denseTo(variant));
     _closePieceSelectors();
     widget.onSetPremove?.call(move);
   }
@@ -389,18 +410,22 @@ class _BoardControllerState extends State<BoardController> {
     int? gatingSquare,
     bool disambiguateGating = false,
   }) {
-    List<BoardMove> moves = widget.moves
-        .from(selection!)
-        .to(square)
+    List<Move> moves = widget.moves
+        .fromDense(selection!, variant)
+        .toDense(square, variant)
         .where(
           (e) => gate
-              ? (e.gatingSquare == gatingSquare || e.gatingSquare == null)
+              ? (e.denseGatingSquare(variant) == gatingSquare ||
+                  e.denseGatingSquare(variant) == null)
               : true,
         )
         .toList();
 
-    List<String?> pieces =
-        moves.map<String?>((e) => gate ? e.piece : e.promo).toList();
+    List<String?> pieces = moves
+        .map<String?>(
+          (e) => gate ? e.dropSymbol(variant) : e.promoSymbol(variant),
+        )
+        .toList();
     pieces.sort(_promoComp);
     if (player == .white) {
       pieces = pieces.map<String?>((e) => e?.toUpperCase()).toList();
@@ -433,7 +458,9 @@ class _BoardControllerState extends State<BoardController> {
   }
 
   void _onDrop(PartialMove partial, int to) {
-    List<BoardMove> targetMoves = widget.drops.to(to).withPiece(partial.piece);
+    List<Move> targetMoves = widget.drops
+        .toDense(to, variant)
+        .withPieceSymbol(partial.piece, variant);
     if (targetMoves.isEmpty) {
       _clearSelection();
     } else {

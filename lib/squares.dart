@@ -1,5 +1,15 @@
 export 'package:bishop/bishop.dart'
-    show BoardRegion, BoardSize, Colour, GameResult, MaskedState, Region, SquareIndex;
+    show
+        BoardRegion,
+        BoardSize,
+        BuiltVariant,
+        Colour,
+        GameResult,
+        MaskedState,
+        Move,
+        Region,
+        SquareIndex,
+        Variant;
 
 export 'src/bishop.dart';
 export 'src/model.dart';

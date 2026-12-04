@@ -10,15 +10,15 @@ class const SquaresState({
   /// The current state of play. Can be observing, ourTurn, theirTurn or finished.
   required final PlayState state,
 
-  /// A representation of the board dimensions.
-  required final BoardSize size,
+  /// The Bishop variant being played.
+  required final BuiltVariant variant,
 
   /// The state of the pieces on the board.
   required final BoardState board,
 
-  /// A list of possible moves.
+  /// A list of possible Bishop moves.
   /// These could be premoves depending on how this was generated.
-  required final List<BoardMove> moves,
+  required final List<Move> moves,
 
   /// The pieces in each player's hand, such as in variants like Crazyhouse.
   final List<List<String>> hands = const [[], []],
@@ -30,23 +30,26 @@ class const SquaresState({
   final bool thinking = false,
 
   /// A history of moves played.
-  final List<BoardMove> history = const [],
+  final List<Move> history = const [],
 
   /// The result of the game, if it has ended.
   final GameResult? result,
 }) {
+  /// Board dimensions, derived from [variant].
+  BoardSize get size => variant.boardSize;
+
   /// Can [player] currently move?
   bool canMove(Colour player) =>
       this.player == player ? state == .ourTurn : state == .theirTurn;
 
   factory initial(
     Colour player, {
-    BoardSize size = .standard,
+    BuiltVariant? variant,
   }) =>
       SquaresState(
         player: player,
         state: .observing,
-        size: size,
+        variant: variant ?? BuiltVariant.fromData(Variant.standard()),
         board: .empty(),
         moves: const [],
       );
@@ -55,19 +58,19 @@ class const SquaresState({
   SquaresState copyWith({
     Colour? player,
     PlayState? state,
-    BoardSize? size,
+    BuiltVariant? variant,
     BoardState? board,
-    List<BoardMove>? moves,
+    List<Move>? moves,
     List<List<String>>? hands,
     List<List<String>>? gates,
     bool? thinking,
-    List<BoardMove>? history,
+    List<Move>? history,
     GameResult? result,
   }) {
     return SquaresState(
       player: player ?? this.player,
       state: state ?? this.state,
-      size: size ?? this.size,
+      variant: variant ?? this.variant,
       board: board ?? this.board,
       moves: moves ?? this.moves,
       hands: hands ?? this.hands,
@@ -87,7 +90,7 @@ class const SquaresState({
       other is SquaresState &&
           player == other.player &&
           state == other.state &&
-          size == other.size &&
+          variant == other.variant &&
           board == other.board &&
           thinking == other.thinking &&
           result == other.result &&
@@ -100,7 +103,7 @@ class const SquaresState({
   int get hashCode => Object.hash(
         player,
         state,
-        size,
+        variant,
         board,
         thinking,
         result,

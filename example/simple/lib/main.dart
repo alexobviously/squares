@@ -48,12 +48,12 @@ class _HomePageState extends State<HomePage> {
 
   void _flipBoard() => setState(() => flipBoard = !flipBoard);
 
-  void _onMove(BoardMove move) async {
-    bool result = game.makeSquaresMove(move);
+  void _onMove(Move move) async {
+    bool result = game.makeMove(move);
     if (result) {
       setState(() => state = game.squaresState(player));
     }
-    if (state.state == PlayState.theirTurn && !aiThinking) {
+    if (state.state == .theirTurn && !aiThinking) {
       setState(() => aiThinking = true);
       await Future.delayed(
         Duration(milliseconds: Random().nextInt(4750) + 250),
@@ -81,6 +81,7 @@ class _HomePageState extends State<HomePage> {
               child: BoardController(
                 state: flipBoard ? state.board.flipped() : state.board,
                 playState: state.state,
+                variant: state.variant,
                 pieceSet: PieceSet.merida(),
                 theme: BoardTheme.brown,
                 moves: state.moves,

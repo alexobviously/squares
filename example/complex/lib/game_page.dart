@@ -23,11 +23,11 @@ class _GamePageState extends State<GamePage> {
   void _flipBoard() => widget.game.flipBoard();
   void _resign() => widget.game.resign();
 
-  void _onMove(BoardMove move) {
+  void _onMove(Move move) {
     widget.game.makeMove(move);
   }
 
-  void _onPremove(BoardMove move) {
+  void _onPremove(Move move) {
     widget.game.makeMove(move);
   }
 
@@ -58,7 +58,7 @@ class _GamePageState extends State<GamePage> {
                       ? widget.xiangqiPieceSet
                       : widget.pieceSet,
                   theme: widget.theme,
-                  size: state.size,
+                  variant: state.variant,
                   markerTheme: widget.markerTheme,
                   onMove: _onMove,
                   onPremove: _onPremove,

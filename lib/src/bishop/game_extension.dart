@@ -60,10 +60,10 @@ extension SquaresGameExtensions on bp.Game {
     return SquaresState(
       player: player,
       state: playState(player),
-      size: size,
+      variant: variant,
       board: boardState(player),
-      moves: squaresMoves(player),
-      history: squaresHistory,
+      moves: movesForPlayer(player),
+      history: history.map((e) => e.move).nonNulls.toList(),
       hands: handSymbols,
       gates: gateSymbols,
       result: result,
@@ -73,54 +73,22 @@ extension SquaresGameExtensions on bp.Game {
   /// Gets all the available moves (in Bishop format) for [player].
   /// If it's [player]'s turn, this will generate legal moves, and if not it
   /// will generate premoves.
-  List<bp.Move> movesForPlayer(Colour player, {bool allowPremoves = true}) =>
+  List<Move> movesForPlayer(Colour player, {bool allowPremoves = true}) =>
       turn == player
-      ? generateLegalMoves()
-      : (allowPremoves ? generatePremoves() : const []);
+          ? generateLegalMoves()
+          : (allowPremoves ? generatePremoves() : const []);
 
-  /// Gets all the available moves (in [BoardMove] format) for [player].
-  /// If it's [player]'s turn, this will generate legal moves, and if not it
-  /// will generate premoves.
-  List<BoardMove> squaresMoves(Colour player, {bool allowPremoves = true}) {
-    final bool isLegalForCurrentState = turn == player;
-    return movesForPlayer(
-      player,
-      allowPremoves: allowPremoves,
-    ).map(
-      (m) => squaresMove(
-        m,
-        stateHash: isLegalForCurrentState ? state.hash : null,
-      ),
-    ).toList();
-  }
+  /// Resolves a [premove] (generated on the opponent's turn) against the
+  /// current position's legal moves, returning the matching legal [Move] or
+  /// null if the premove is not legal in the current position.
+  Move? resolvePremove(Move premove) =>
+      generateLegalMoves().resolvePremove(premove);
 
-  /// Returns the move history in [BoardMove] format.
-  List<BoardMove> get squaresHistory => history
-      .where((e) => e.move != null)
-      .map((e) => squaresMove(e.move!))
-      .toList();
-
-  /// Converts a Bishop [move] to a [BoardMove] in O(1).
-  BoardMove squaresMove(bp.Move move, {int? stateHash}) =>
-      .fromBishop(move, variant, stateHash: stateHash);
-
-  /// Converts a [BoardMove] to a Bishop [bp.Move].
-  /// Uses [BoardMove.bishopMove] directly in O(1) when it was generated as a
-  /// legal move for the current [state.hash]; otherwise resolves against the
-  /// current legal moves via algebraic lookup. Returns null if not valid.
-  bp.Move? bishopMove(BoardMove move) {
-    if (move.bishopMove != null && move.stateHash == state.hash) {
-      return move.bishopMove;
-    }
-    String alg = size.moveToAlgebraic(move);
-    return getMove(alg);
-  }
-
-  /// Converts a [BoardMove] to Bishop format and makes it.
-  /// Returns false if the move is invalid.
-  bool makeSquaresMove(BoardMove move) {
-    bp.Move? m = bishopMove(move);
-    if (m == null) return false;
-    return makeMove(m);
+  /// Resolves [premove] against the current legal moves and executes it.
+  /// Returns false if the premove is not legal in the current position.
+  bool makePremove(Move premove) {
+    final resolved = resolvePremove(premove);
+    if (resolved == null) return false;
+    return makeMove(resolved);
   }
 }
