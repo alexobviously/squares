@@ -7,6 +7,7 @@ export 'package:bishop/bishop.dart'
         GameResult,
         MaskedState,
         Move,
+        MoveListExtension,
         Region,
         SquareIndex,
         Variant;

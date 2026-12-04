@@ -65,15 +65,9 @@ extension SquaresMoveExtension on bp.Move {
 }
 
 extension SquaresMoveListExtension on Iterable<bp.Move> {
-  /// All moves that involve a promotion.
-  List<bp.Move> get promoMoves => where((e) => e.promotion).toList();
-
   /// All moves that involve flex gating.
-  List<bp.Move> gatingMoves(bp.BuiltVariant variant) =>
+  List<bp.Move> flexGatingMoves(bp.BuiltVariant variant) =>
       where((e) => e.isFlexGate(variant)).toList();
-
-  /// All moves that involve a hand drop.
-  List<bp.Move> get handDropMoves => where((e) => e.handDrop).toList();
 
   /// All moves from dense [square].
   List<bp.Move> fromDense(int square, bp.BuiltVariant variant) =>

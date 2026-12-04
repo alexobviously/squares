@@ -335,7 +335,7 @@ class _BoardControllerState extends State<BoardController> {
       return _setSelection(square);
     }
     List<Move> promoMoves = moves.promoMoves;
-    List<Move> gatingMoves = moves.gatingMoves(variant);
+    List<Move> gatingMoves = moves.flexGatingMoves(variant);
     bool promoting = promoMoves.isNotEmpty;
     bool gating = gatingMoves.isNotEmpty;
     if (gating) {
