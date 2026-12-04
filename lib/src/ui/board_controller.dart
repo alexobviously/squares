@@ -120,11 +120,11 @@ class BoardController({
       pieceHierarchy.isNotEmpty ? pieceHierarchy.first : 'q';
 
   PlayerSet get dragPermissions => switch (playState) {
-        .ourTurn => .fromPlayer(state.turn),
-        .theirTurn => .fromPlayer(state.turn.opponent),
-        .observing => .both,
-        .finished => .neither,
-      };
+    .ourTurn => .fromPlayer(state.turn),
+    .theirTurn => .fromPlayer(state.turn.opponent),
+    .observing => .both,
+    .finished => .neither,
+  };
 
   this {
     moveMap = {};
@@ -242,8 +242,9 @@ class _BoardControllerState extends State<BoardController> {
         widget.onPremove != null) {
       final resolved = widget.moves.resolvePremove(premove!);
       if (resolved != null) {
-        WidgetsBinding.instance
-            .addPostFrameCallback((_) => widget.onPremove!(resolved));
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => widget.onPremove!(resolved),
+        );
       }
     }
 
@@ -265,10 +266,10 @@ class _BoardControllerState extends State<BoardController> {
   }
 
   void _onTap(int square) => switch (widget.playState) {
-        .ourTurn => _handleMoveTap(square, _onMove),
-        .theirTurn => _handleMoveTap(square, _setPremove, true),
-        .observing || .finished => setState(() => selection = square),
-      };
+    .ourTurn => _handleMoveTap(square, _onMove),
+    .theirTurn => _handleMoveTap(square, _setPremove, true),
+    .observing || .finished => setState(() => selection = square),
+  };
 
   void _onPieceSelected(PieceSelectorData data, int index) {
     if (pieceSelectors.isEmpty || selection == null || widget.onMove == null) {
@@ -280,7 +281,8 @@ class _BoardControllerState extends State<BoardController> {
         .toDense(data.square, variant)
         .where((m) {
           if (!data.gate) return m.promoSymbol(variant) == piece;
-          final gateMatches = !data.disambiguateGating ||
+          final gateMatches =
+              !data.disambiguateGating ||
               m.denseGatingSquare(variant) == data.gatingSquare;
           return m.dropSymbol(variant) == piece && gateMatches;
         })
@@ -352,7 +354,8 @@ class _BoardControllerState extends State<BoardController> {
         );
       }
     } else if (promoting) {
-      bool showSelector = widget.promotionBehaviour == .alwaysSelect ||
+      bool showSelector =
+          widget.promotionBehaviour == .alwaysSelect ||
           (!isPremove && widget.promotionBehaviour == .autoPremove);
       if (!showSelector) {
         final m = promoMoves.bestPromo(variant, widget.pieceHierarchy);
@@ -416,7 +419,7 @@ class _BoardControllerState extends State<BoardController> {
         .where(
           (e) => gate
               ? (e.denseGatingSquare(variant) == gatingSquare ||
-                  e.denseGatingSquare(variant) == null)
+                    e.denseGatingSquare(variant) == null)
               : true,
         )
         .toList();

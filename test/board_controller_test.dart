@@ -24,18 +24,18 @@ Offset _squareCenter(
 }
 
 Widget _wrapBoard(Widget child) => Directionality(
-      textDirection: .ltr,
-      child: Overlay.wrap(
-        child: Align(
-          alignment: .topLeft,
-          child: SizedBox(
-            width: _boardPx,
-            height: _boardPx,
-            child: child,
-          ),
-        ),
+  textDirection: .ltr,
+  child: Overlay.wrap(
+    child: Align(
+      alignment: .topLeft,
+      child: SizedBox(
+        width: _boardPx,
+        height: _boardPx,
+        child: child,
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   final pieceSet = PieceSet.letters();

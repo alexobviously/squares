@@ -21,7 +21,8 @@ class const CustomDragTargetFeedback({
     required double squareSize,
     required List<PartialMove?> accepted,
     required List<dynamic> rejected,
-  }) builder,
+  })
+  builder,
 }) implements DragTargetFeedback {
   @override
   Widget? build({
@@ -72,37 +73,37 @@ class ColourDragTargetFeedback({
   BoxShape shape = .rectangle,
   EdgeInsetsGeometry? margin,
 }) extends SimpleDragTargetFeedback {
-  this : super(
-          none: none == null
-              ? null
-              : Container(
-                  margin: margin,
-                  decoration: BoxDecoration(color: none, shape: shape),
-                ),
-          valid: valid == null
-              ? null
-              : Container(
-                  margin: margin,
-                  decoration: BoxDecoration(color: valid, shape: shape),
-                ),
-          invalid: invalid == null
-              ? null
-              : Container(
-                  margin: margin,
-                  decoration: BoxDecoration(color: invalid, shape: shape),
-                ),
-        );
+  this
+    : super(
+        none: none == null
+            ? null
+            : Container(
+                margin: margin,
+                decoration: BoxDecoration(color: none, shape: shape),
+              ),
+        valid: valid == null
+            ? null
+            : Container(
+                margin: margin,
+                decoration: BoxDecoration(color: valid, shape: shape),
+              ),
+        invalid: invalid == null
+            ? null
+            : Container(
+                margin: margin,
+                decoration: BoxDecoration(color: invalid, shape: shape),
+              ),
+      );
 
   /// Uses colours from [theme].
   factory fromTheme({
     BoardTheme theme = .blueGrey,
     BoxShape shape = .rectangle,
     EdgeInsetsGeometry? margin,
-  }) =>
-      ColourDragTargetFeedback(
-        valid: theme.selected.withValues(alpha: 0.2),
-        invalid: theme.check.withValues(alpha: 0.1),
-        shape: shape,
-        margin: margin,
-      );
+  }) => ColourDragTargetFeedback(
+    valid: theme.selected.withValues(alpha: 0.2),
+    invalid: theme.check.withValues(alpha: 0.1),
+    shape: shape,
+    margin: margin,
+  );
 }

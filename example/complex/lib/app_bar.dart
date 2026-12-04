@@ -2,9 +2,9 @@ import 'package:squares_complex/game_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class const MyAppBar({super.key}) extends StatelessWidget
+class const MyAppBar({super.key})
+    extends StatelessWidget
     implements PreferredSizeWidget {
-
   @override
   Widget build(BuildContext context) {
     final cubit = BlocProvider.of<GameManager>(context);

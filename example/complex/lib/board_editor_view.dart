@@ -11,7 +11,6 @@ class const BoardEditorView({
   required final bp.Variant variant,
   final String? initialFen,
 }) extends StatefulWidget {
-
   @override
   State<BoardEditorView> createState() => _BoardEditorViewState();
 }
@@ -24,8 +23,10 @@ class _BoardEditorViewState extends State<BoardEditorView> {
 
   @override
   void initState() {
-    final sq =
-        buildSquaresState(variant: widget.variant, fen: widget.initialFen)!;
+    final sq = buildSquaresState(
+      variant: widget.variant,
+      fen: widget.initialFen,
+    )!;
     state = sq.board;
     super.initState();
   }

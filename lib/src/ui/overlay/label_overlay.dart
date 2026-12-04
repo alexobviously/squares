@@ -25,16 +25,19 @@ class const LabelOverlay({
   }
 
   Widget _square(int rank, int file, double squareSize) {
-    Color textColour =
-        ((rank + file) % 2 == 1) ? theme.lightSquare : theme.darkSquare;
+    Color textColour = ((rank + file) % 2 == 1)
+        ? theme.lightSquare
+        : theme.darkSquare;
     Widget? label;
     int targetRank = config.fileLabelPosition == .top ? 0 : size.maxRank;
     int targetFile = config.rankLabelPosition == .left ? 0 : size.maxFile;
     bool labelFile = rank == targetRank;
     bool labelRank = file == targetFile;
     bool labels = labelFile || labelRank;
-    final (fileAlignment, rankAlignment) =
-        _alignments(config.fileLabelPosition, config.rankLabelPosition);
+    final (fileAlignment, rankAlignment) = _alignments(
+      config.fileLabelPosition,
+      config.rankLabelPosition,
+    );
     bool flipped = orientation == .black;
     double labelSize = squareSize * config.labelScale;
     TextStyle ts = config.textStyle.copyWith(color: textColour);
@@ -89,11 +92,10 @@ class const LabelOverlay({
   (Alignment, Alignment) _alignments(
     FileLabelPosition f,
     RankLabelPosition r,
-  ) =>
-      switch ((f, r)) {
-        (.bottom, .right) => (.bottomLeft, .topRight),
-        (.bottom, .left) => (.bottomRight, .topLeft),
-        (.top, .right) => (.topLeft, .bottomRight),
-        (.top, .left) => (.topRight, .bottomLeft),
-      };
+  ) => switch ((f, r)) {
+    (.bottom, .right) => (.bottomLeft, .topRight),
+    (.bottom, .left) => (.bottomRight, .topLeft),
+    (.top, .right) => (.topLeft, .bottomRight),
+    (.top, .left) => (.topRight, .bottomLeft),
+  };
 }

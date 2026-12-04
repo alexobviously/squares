@@ -90,7 +90,10 @@ void main() {
       final sample = drops.first;
       expect(sample.denseFrom(game.variant), Squares.hand);
       expect(sample.dropSymbol(game.variant), 'n');
-      expect(sample.denseDropSquare(game.variant), sample.denseTo(game.variant));
+      expect(
+        sample.denseDropSquare(game.variant),
+        sample.denseTo(game.variant),
+      );
     });
 
     test('maps Seirawan flex gating moves', () {
@@ -100,7 +103,10 @@ void main() {
       final move = gating.first;
       expect(move.isFlexGate(game.variant), isTrue);
       expect(move.dropSymbol(game.variant), anyOf('h', 'e'));
-      expect(move.denseGatingSquare(game.variant), move.denseFrom(game.variant));
+      expect(
+        move.denseGatingSquare(game.variant),
+        move.denseFrom(game.variant),
+      );
     });
 
     test('resolvePremove upgrades a quiet premove into a legal capture', () {

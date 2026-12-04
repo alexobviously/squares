@@ -24,8 +24,9 @@ Map<int, HighlightType> generateHighlights({
   required BoardState state,
   PlayState playState = .observing,
 }) {
-  HighlightType selectionColour =
-      playState != .theirTurn ? .selected : .premove;
+  HighlightType selectionColour = playState != .theirTurn
+      ? .selected
+      : .premove;
   Map<int, HighlightType> highlights = {
     ?selection: selectionColour,
     ?target: selectionColour,

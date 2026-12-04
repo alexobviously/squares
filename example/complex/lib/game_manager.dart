@@ -32,7 +32,7 @@ class GameManager() extends Cubit<GameManagerState> {
   ];
   List<PieceSet> xiangqiPieceSets = [
     PieceSet.xiangqi(),
-    PieceSet.xiangqiIcons()
+    PieceSet.xiangqiIcons(),
   ];
   int themeIndex = 0;
   List<BoardTheme> themes = [
@@ -107,13 +107,13 @@ class const GameManagerState({
   required final MarkerTheme markerTheme,
 }) {
   factory initial() => GameManagerState(
-        games: [],
-        pieceSetIndex: 0,
-        pieceSet: .merida(),
-        xiangqiPieceSet: .xiangqi(),
-        theme: .brown,
-        markerTheme: .basic,
-      );
+    games: [],
+    pieceSetIndex: 0,
+    pieceSet: .merida(),
+    xiangqiPieceSet: .xiangqi(),
+    theme: .brown,
+    markerTheme: .basic,
+  );
 
   GameManagerState copyWith({
     List<GameController>? games,
@@ -122,13 +122,12 @@ class const GameManagerState({
     PieceSet? xiangqiPieceSet,
     BoardTheme? theme,
     MarkerTheme? markerTheme,
-  }) =>
-      GameManagerState(
-        games: games ?? this.games,
-        pieceSetIndex: pieceSetIndex ?? this.pieceSetIndex,
-        pieceSet: pieceSet ?? this.pieceSet,
-        xiangqiPieceSet: xiangqiPieceSet ?? this.xiangqiPieceSet,
-        theme: theme ?? this.theme,
-        markerTheme: markerTheme ?? this.markerTheme,
-      );
+  }) => GameManagerState(
+    games: games ?? this.games,
+    pieceSetIndex: pieceSetIndex ?? this.pieceSetIndex,
+    pieceSet: pieceSet ?? this.pieceSet,
+    xiangqiPieceSet: xiangqiPieceSet ?? this.xiangqiPieceSet,
+    theme: theme ?? this.theme,
+    markerTheme: markerTheme ?? this.markerTheme,
+  );
 }

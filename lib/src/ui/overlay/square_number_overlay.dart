@@ -33,7 +33,9 @@ class const SquareNumberOverlay({
                   borderRadius: .circular(size / 2),
                 )
               : null,
-          child: FittedBox(child: Center(child: Text('$i', style: textStyle))),
+          child: FittedBox(
+            child: Center(child: Text('$i', style: textStyle)),
+          ),
         ),
       ),
     );

@@ -9,7 +9,6 @@ void main() {
 }
 
 class const MyApp({super.key}) extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
     ThemeData theme = ThemeData(

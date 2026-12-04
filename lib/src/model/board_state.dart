@@ -96,11 +96,11 @@ class const BoardState({
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(board),
-        turn,
-        orientation,
-        lastFrom,
-        lastTo,
-        checkSquare,
-      );
+    Object.hashAll(board),
+    turn,
+    orientation,
+    lastFrom,
+    lastTo,
+    checkSquare,
+  );
 }

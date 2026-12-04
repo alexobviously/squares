@@ -91,13 +91,15 @@ class _BoardPiecesState extends State<BoardPieces> {
 
   Widget _piece(BuildContext context, int rank, int file, double squareSize) {
     int id = widget.size.denseSquare(rank, file, widget.state.orientation);
-    String symbol =
-        widget.state.board.length > id ? widget.state.board[id] : '';
+    String symbol = widget.state.board.length > id
+        ? widget.state.board[id]
+        : '';
     Widget piece = symbol.isNotEmpty
         ? widget.pieceSet.piece(context, symbol)
         : Container();
     Colour? player = symbol.isEmpty ? null : playerForPiece(symbol);
-    bool draggable = widget.draggable &&
+    bool draggable =
+        widget.draggable &&
         player != null &&
         widget.dragPermissions.forPlayer(player);
     final p = SizedBox(
@@ -129,11 +131,13 @@ class _BoardPiecesState extends State<BoardPieces> {
         animate) {
       int orientation = widget.state.orientation == .white ? 1 : -1;
       return MoveAnimation(
-        x: -widget.size
+        x:
+            -widget.size
                 .fileDiff(widget.state.lastFrom!, widget.state.lastTo!)
                 .toDouble() *
             orientation,
-        y: widget.size
+        y:
+            widget.size
                 .rankDiff(widget.state.lastFrom!, widget.state.lastTo!)
                 .toDouble() *
             orientation,

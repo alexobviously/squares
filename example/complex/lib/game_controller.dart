@@ -21,10 +21,10 @@ class GameController() extends Cubit<GameState> {
       emit(.initial());
       return;
     }
-    bool canMove =
-        game!.turn == humanPlayer || opponentType == .human;
-    List<Move> moves =
-        canMove ? game!.generateLegalMoves() : game!.generatePremoves();
+    bool canMove = game!.turn == humanPlayer || opponentType == .human;
+    List<Move> moves = canMove
+        ? game!.generateLegalMoves()
+        : game!.generatePremoves();
     BoardState board = game!.boardState(state.board.orientation);
     PlayState playState = game!.gameOver
         ? .finished
@@ -133,11 +133,11 @@ class const GameState({
   bool get canMove => state == .ourTurn;
 
   factory initial() => GameState(
-        state: .observing,
-        variant: BuiltVariant.fromData(Variant.standard()),
-        board: .empty(),
-        moves: const [],
-      );
+    state: .observing,
+    variant: BuiltVariant.fromData(Variant.standard()),
+    board: .empty(),
+    moves: const [],
+  );
 
   GameState copyWith({
     PlayState? state,
@@ -164,8 +164,15 @@ class const GameState({
   GameState flipped() => copyWith(board: board.flipped());
 
   @override
-  List<Object?> get props =>
-      [state, variant, board, moves, hands, thinking, result];
+  List<Object?> get props => [
+    state,
+    variant,
+    board,
+    moves,
+    hands,
+    thinking,
+    result,
+  ];
   @override
   bool get stringify => true;
 }

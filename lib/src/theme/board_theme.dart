@@ -32,24 +32,23 @@ class const BoardTheme({
     Color? previous,
     Color? selected,
     Color? premove,
-  }) =>
-      BoardTheme(
-        lightSquare: lightSquare ?? this.lightSquare,
-        darkSquare: darkSquare ?? this.darkSquare,
-        check: check ?? this.check,
-        checkmate: checkmate ?? this.checkmate,
-        previous: previous ?? this.previous,
-        selected: selected ?? this.selected,
-        premove: premove ?? this.premove,
-      );
+  }) => BoardTheme(
+    lightSquare: lightSquare ?? this.lightSquare,
+    darkSquare: darkSquare ?? this.darkSquare,
+    check: check ?? this.check,
+    checkmate: checkmate ?? this.checkmate,
+    previous: previous ?? this.previous,
+    selected: selected ?? this.selected,
+    premove: premove ?? this.premove,
+  );
 
   Color highlight(HighlightType type) => switch (type) {
-        .check => check,
-        .checkmate => checkmate,
-        .previous => previous,
-        .selected => selected,
-        .premove => premove,
-      };
+    .check => check,
+    .checkmate => checkmate,
+    .previous => previous,
+    .selected => selected,
+    .premove => premove,
+  };
 
   /// Brown. Classic. Looks like chess.
   static const brown = BoardTheme(

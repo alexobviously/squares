@@ -34,27 +34,27 @@ class const PieceSelector({
       child: Column(
         children: [
           ...pieces.asMap().entries.map(
-                (e) => GestureDetector(
-                  onTap: () => onTap?.call(e.key),
-                  child: Container(
-                    width: squareSize,
-                    height: squareSize,
-                    color: e.key % 2 == (data.startLight ? 0 : 1)
-                        ? theme.lightSquare
-                        : theme.darkSquare,
-                    child: Stack(
-                      children: [
-                        markerTheme.piece(context, squareSize, theme.selected),
-                        SizedBox(
-                          width: squareSize,
-                          height: squareSize,
-                          child: FittedBox(child: e.value),
-                        ),
-                      ],
+            (e) => GestureDetector(
+              onTap: () => onTap?.call(e.key),
+              child: Container(
+                width: squareSize,
+                height: squareSize,
+                color: e.key % 2 == (data.startLight ? 0 : 1)
+                    ? theme.lightSquare
+                    : theme.darkSquare,
+                child: Stack(
+                  children: [
+                    markerTheme.piece(context, squareSize, theme.selected),
+                    SizedBox(
+                      width: squareSize,
+                      height: squareSize,
+                      child: FittedBox(child: e.value),
                     ),
-                  ),
+                  ],
                 ),
               ),
+            ),
+          ),
         ],
       ),
     );
@@ -94,7 +94,8 @@ class const PositionedPieceSelector({
     int square = data.gate ? (data.gatingSquare ?? data.square) : data.square;
     int rank = boardSize.denseRank(square) - 1;
     int file = boardSize.denseFile(square);
-    bool flip = (data.gate && boardState.orientation == boardState.turn) ||
+    bool flip =
+        (data.gate && boardState.orientation == boardState.turn) ||
         ((boardState.orientation == .white && rank == 0) ||
             (boardState.orientation == .black && rank == boardSize.maxRank));
     if (boardState.orientation == .white) {

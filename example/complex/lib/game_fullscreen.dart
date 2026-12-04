@@ -8,7 +8,6 @@ class const GameFullscreen(
   final GamePage gamePage, {
   super.key,
 }) extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -40,16 +40,16 @@ class AnimatedDecorationContainer({
   super.onEnd,
 }) extends ImplicitlyAnimatedWidget {
   this
-      : assert(margin == null || margin.isNonNegative),
-        assert(padding == null || padding.isNonNegative),
-        assert(decoration == null || decoration.debugAssertIsValid()),
-        assert(constraints == null || constraints.debugAssertIsValid()),
-        assert(
-          color == null || decoration == null,
-          'Cannot provide both a color and a decoration\n'
-          'The color argument is just a shorthand for'
-          '"decoration: BoxDecoration(color: color)".',
-        );
+    : assert(margin == null || margin.isNonNegative),
+      assert(padding == null || padding.isNonNegative),
+      assert(decoration == null || decoration.debugAssertIsValid()),
+      assert(constraints == null || constraints.debugAssertIsValid()),
+      assert(
+        color == null || decoration == null,
+        'Cannot provide both a color and a decoration\n'
+        'The color argument is just a shorthand for'
+        '"decoration: BoxDecoration(color: color)".',
+      );
 
   /// The decoration to paint behind the [child].
   final Decoration? decoration =
@@ -58,7 +58,7 @@ class AnimatedDecorationContainer({
   /// Additional constraints to apply to the child.
   final BoxConstraints? constraints = (width != null || height != null)
       ? constraints?.tighten(width: width, height: height) ??
-          .tightFor(width: width, height: height)
+            .tightFor(width: width, height: height)
       : constraints;
 
   @override

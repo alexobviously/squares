@@ -38,7 +38,7 @@ class const HandWidget({
   /// Optional custom builder for piece count badges. If provided, this is used
   /// instead of the built-in [PieceBadge].
   final Widget Function(BuildContext context, int count, Widget child)?
-      badgeBuilder,
+  badgeBuilder,
 
   /// Alignment of piece widgets in the main row.
   final MainAxisAlignment mainAxisAlignment = .start,

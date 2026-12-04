@@ -27,7 +27,8 @@ class const BoardOverlay({
 
   Widget _child(int rank, int file, double squareSize) {
     int square = size.denseSquare(rank, file, orientation);
-    Widget child = children[square] ??
+    Widget child =
+        children[square] ??
         SizedBox(
           width: squareSize,
           height: squareSize,

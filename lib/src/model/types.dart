@@ -20,7 +20,8 @@ class const Marker({
   /// Whether the marker is for a square that has a piece on it or not.
   required final bool hasPiece,
 }) {
-  factory empty(HighlightType colour) => Marker(colour: colour, hasPiece: false);
+  factory empty(HighlightType colour) =>
+      Marker(colour: colour, hasPiece: false);
   factory piece(HighlightType colour) => Marker(colour: colour, hasPiece: true);
 }
 
@@ -89,13 +90,13 @@ class const PieceSelectorData({
 
   @override
   int get hashCode => Object.hash(
-        square,
-        startLight,
-        Object.hashAll(pieces),
-        gate,
-        gatingSquare,
-        disambiguateGating,
-      );
+    square,
+    startLight,
+    Object.hashAll(pieces),
+    gate,
+    gatingSquare,
+    disambiguateGating,
+  );
 }
 
 /// Behaviour to use on promotion, regarding showing the piece selector.
@@ -198,10 +199,10 @@ class const PlayerSet(
   final bool black,
 ) {
   bool forPlayer(Colour player) => switch (player) {
-        .white => white,
-        .black => black,
-        _ => false,
-      };
+    .white => white,
+    .black => black,
+    _ => false,
+  };
 
   static const onlyWhite = PlayerSet(true, false);
   static const onlyBlack = PlayerSet(false, true);
@@ -209,8 +210,8 @@ class const PlayerSet(
   static const both = PlayerSet(true, true);
 
   factory fromPlayer(Colour player) => switch (player) {
-        .white => onlyWhite,
-        .black => onlyBlack,
-        _ => neither,
-      };
+    .white => onlyWhite,
+    .black => onlyBlack,
+    _ => neither,
+  };
 }

@@ -75,8 +75,8 @@ extension SquaresGameExtensions on bp.Game {
   /// will generate premoves.
   List<Move> movesForPlayer(Colour player, {bool allowPremoves = true}) =>
       turn == player
-          ? generateLegalMoves()
-          : (allowPremoves ? generatePremoves() : const []);
+      ? generateLegalMoves()
+      : (allowPremoves ? generatePremoves() : const []);
 
   /// Resolves a [premove] (generated on the opponent's turn) against the
   /// current position's legal moves, returning the matching legal [Move] or

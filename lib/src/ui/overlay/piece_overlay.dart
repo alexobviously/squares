@@ -32,23 +32,23 @@ class const PieceOverlay({
     double opacity = Squares.defaultPremovePieceOpacity,
     required int square,
     required String piece,
-  }) =>
-      PieceOverlay(
-        key: key,
-        size: size,
-        orientation: orientation,
-        pieces: {square: piece},
-        pieceSet: pieceSet,
-        opacity: opacity,
-      );
+  }) => PieceOverlay(
+    key: key,
+    size: size,
+    orientation: orientation,
+    pieces: {square: piece},
+    pieceSet: pieceSet,
+    opacity: opacity,
+  );
 
   @override
   Widget build(BuildContext context) {
     return BoardOverlay(
       size: size,
       orientation: orientation,
-      children:
-          pieces.map((sq, symbol) => MapEntry(sq, _piece(context, symbol))),
+      children: pieces.map(
+        (sq, symbol) => MapEntry(sq, _piece(context, symbol)),
+      ),
     );
   }
 

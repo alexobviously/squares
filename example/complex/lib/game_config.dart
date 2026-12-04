@@ -11,5 +11,5 @@ class const GameConfig({
 enum const OpponentType(final String title) {
   randomMover('Random Mover'),
   ai('AI'),
-  human('Human');
+  human('Human'),
 }

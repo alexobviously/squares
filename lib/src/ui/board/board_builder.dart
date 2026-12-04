@@ -27,14 +27,13 @@ class const BoardBuilder({
     BoardSize size = .standard,
     bool forceSquareAlignment = true,
     Colour orientation = .white,
-  }) =>
-      BoardBuilder(
-        key: key,
-        builder: (rank, file, squareSize) =>
-            builder(size.denseSquare(rank, file, orientation), squareSize),
-        size: size,
-        forceSquareAlignment: forceSquareAlignment,
-      );
+  }) => BoardBuilder(
+    key: key,
+    builder: (rank, file, squareSize) =>
+        builder(size.denseSquare(rank, file, orientation), squareSize),
+    size: size,
+    forceSquareAlignment: forceSquareAlignment,
+  );
 
   @override
   Widget build(BuildContext context) {

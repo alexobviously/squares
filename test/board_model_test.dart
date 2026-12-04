@@ -48,9 +48,18 @@ void main() {
       const size = BoardSize(4, 3);
       const state = BoardState(
         board: [
-          'k', '', '', 'r',
-          '', '', '', '',
-          'R', '', 'P', 'K',
+          'k',
+          '',
+          '',
+          'r',
+          '',
+          '',
+          '',
+          '',
+          'R',
+          '',
+          'P',
+          'K',
         ],
       );
       expect(state.fen(size), 'k2r/4/R1PK');

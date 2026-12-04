@@ -31,15 +31,16 @@ class _MoveAnimationState extends State<MoveAnimation>
     duration: widget.duration,
     vsync: this,
   )..forward();
-  late final Animation<Offset> _offsetAnimation = Tween<Offset>(
-    begin: Offset(widget.x, widget.y),
-    end: .zero,
-  ).animate(
-    CurvedAnimation(
-      parent: _controller,
-      curve: widget.curve,
-    ),
-  );
+  late final Animation<Offset> _offsetAnimation =
+      Tween<Offset>(
+        begin: Offset(widget.x, widget.y),
+        end: .zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: widget.curve,
+        ),
+      );
 
   @override
   void dispose() {

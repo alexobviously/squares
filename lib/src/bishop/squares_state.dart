@@ -45,14 +45,13 @@ class const SquaresState({
   factory initial(
     Colour player, {
     BuiltVariant? variant,
-  }) =>
-      SquaresState(
-        player: player,
-        state: .observing,
-        variant: variant ?? BuiltVariant.fromData(Variant.standard()),
-        board: .empty(),
-        moves: const [],
-      );
+  }) => SquaresState(
+    player: player,
+    state: .observing,
+    variant: variant ?? BuiltVariant.fromData(Variant.standard()),
+    board: .empty(),
+    moves: const [],
+  );
 
   /// Creates a copy of the state with the relevant values modified.
   SquaresState copyWith({
@@ -101,17 +100,17 @@ class const SquaresState({
 
   @override
   int get hashCode => Object.hash(
-        player,
-        state,
-        variant,
-        board,
-        thinking,
-        result,
-        Object.hashAll(moves),
-        Object.hashAll(history),
-        Object.hashAll(hands.map(Object.hashAll)),
-        Object.hashAll(gates.map(Object.hashAll)),
-      );
+    player,
+    state,
+    variant,
+    board,
+    thinking,
+    result,
+    Object.hashAll(moves),
+    Object.hashAll(history),
+    Object.hashAll(hands.map(Object.hashAll)),
+    Object.hashAll(gates.map(Object.hashAll)),
+  );
 
   @override
   String toString() =>

@@ -77,35 +77,35 @@ class const PieceSet({
   /// Taken from [Pychess](https://github.com/gbtami/pychess-variants/tree/master/static/images/pieces/merida),
   /// thanks CoachTomato! (presumably)
   factory merida() => .fromImageAssets(
-        folder: 'lib/piece_sets/merida/',
-        package: 'squares',
-        symbols: extendedSymbols,
-      );
+    folder: 'lib/piece_sets/merida/',
+    package: 'squares',
+    symbols: extendedSymbols,
+  );
 
   /// The traditional Xiangqi piece set.
   factory xiangqi() => .fromImageAssets(
-        folder: 'lib/piece_sets/xiangqi/',
-        package: 'squares',
-        symbols: xiangqiSymbols,
-      );
+    folder: 'lib/piece_sets/xiangqi/',
+    package: 'squares',
+    symbols: xiangqiSymbols,
+  );
 
   /// A Xiangqi piece set using chess-like icons.
   factory xiangqiIcons() => .fromImageAssets(
-        folder: 'lib/piece_sets/xiangqi_icon/',
-        package: 'squares',
-        symbols: xiangqiSymbols,
-      );
+    folder: 'lib/piece_sets/xiangqi_icon/',
+    package: 'squares',
+    symbols: xiangqiSymbols,
+  );
 
   /// Specifies a set of `WidgetBuilders` that render `Text` widgets with only
   /// the piece's symbol inside.
   factory letters({TextStyle? style}) => .text(
-        strings: {
-          //
-          'P': 'P', 'p': 'p', 'N': 'N', 'n': 'n',
-          'B': 'B', 'b': 'b', 'R': 'R', 'r': 'r',
-          'Q': 'Q', 'q': 'q', 'K': 'K', 'k': 'k',
-          'C': 'C', 'c': 'c', 'A': 'A', 'a': 'a',
-        },
-        style: style,
-      );
+    strings: {
+      //
+      'P': 'P', 'p': 'p', 'N': 'N', 'n': 'n',
+      'B': 'B', 'b': 'b', 'R': 'R', 'r': 'r',
+      'Q': 'Q', 'q': 'q', 'K': 'K', 'k': 'k',
+      'C': 'C', 'c': 'c', 'A': 'A', 'a': 'a',
+    },
+    style: style,
+  );
 }

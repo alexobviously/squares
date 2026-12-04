@@ -11,7 +11,6 @@ class const GameCreator({
   required final PieceSet pieceSet,
   required final Function(GameConfig) onCreate,
 }) extends StatefulWidget {
-
   @override
   State<GameCreator> createState() => _GameCreatorState();
 }
@@ -40,8 +39,8 @@ class _GameCreatorState extends State<GameCreator> {
   List<DropdownMenuItem<int>> get _variantDropdownItems {
     List<DropdownMenuItem<int>> items = [];
     variants.asMap().forEach(
-          (k, v) => items.add(DropdownMenuItem(value: k, child: Text(v.name))),
-        );
+      (k, v) => items.add(DropdownMenuItem(value: k, child: Text(v.name))),
+    );
     return items;
   }
 
@@ -62,8 +61,8 @@ class _GameCreatorState extends State<GameCreator> {
       Colour humanColour = colour == 0
           ? .white
           : colour == 2
-              ? .black
-              : Colour(Random().nextInt(2));
+          ? .black
+          : Colour(Random().nextInt(2));
       if (fen?.isEmpty ?? false) fen = null;
       final config = GameConfig(
         variant: variants[variant],
@@ -96,8 +95,9 @@ class _GameCreatorState extends State<GameCreator> {
         MaterialPageRoute(
           builder: (context) => BoardEditorView(
             variant: variants[variant],
-            initialFen:
-                _fenController.text.isNotEmpty ? _fenController.text : null,
+            initialFen: _fenController.text.isNotEmpty
+                ? _fenController.text
+                : null,
           ),
         ),
       );

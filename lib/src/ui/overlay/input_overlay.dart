@@ -24,7 +24,7 @@ class const InputOverlay({
   final void Function(int i)? onLongPress,
   final void Function(int i, LongPressStartDetails details)? onLongPressStart,
   final void Function(int i, LongPressMoveUpdateDetails details)?
-      onLongPressMoveUpdate,
+  onLongPressMoveUpdate,
   final void Function(int i, LongPressEndDetails details)? onLongPressEnd,
   final void Function(int i)? onLongPressUp,
   final void Function(int i)? onDoubleTap,
@@ -35,8 +35,9 @@ class const InputOverlay({
       size: size,
       orientation: orientation,
       builder: (i, _) => GestureDetector(
-        onSecondaryTap:
-            onSecondaryTap == null ? null : () => onSecondaryTap!(i),
+        onSecondaryTap: onSecondaryTap == null
+            ? null
+            : () => onSecondaryTap!(i),
         onSecondaryTapDown: onSecondaryTapDown == null
             ? null
             : (det) => onSecondaryTapDown!(i, det),
@@ -53,8 +54,9 @@ class const InputOverlay({
         onLongPressMoveUpdate: onLongPressMoveUpdate == null
             ? null
             : (det) => onLongPressMoveUpdate!(i, det),
-        onLongPressEnd:
-            onLongPressEnd == null ? null : (det) => onLongPressEnd!(i, det),
+        onLongPressEnd: onLongPressEnd == null
+            ? null
+            : (det) => onLongPressEnd!(i, det),
         onLongPressUp: onLongPressUp == null ? null : () => onLongPressUp!(i),
         onDoubleTap: onDoubleTap == null ? null : () => onDoubleTap!(i),
       ),

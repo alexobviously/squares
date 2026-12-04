@@ -15,15 +15,13 @@ class const MarkerTheme({
   /// move to.
   required final MarkerBuilder piece,
 }) {
-
   MarkerTheme copyWith({
     MarkerBuilder? empty,
     MarkerBuilder? piece,
-  }) =>
-      MarkerTheme(
-        empty: empty ?? this.empty,
-        piece: piece ?? this.piece,
-      );
+  }) => MarkerTheme(
+    empty: empty ?? this.empty,
+    piece: piece ?? this.piece,
+  );
 
   /// The default `MarkerTheme`. Circular dots for empty squares.
   static const MarkerTheme basic = MarkerTheme(
@@ -76,48 +74,46 @@ class const MarkerTheme({
     BuildContext context,
     double size,
     Color colour,
-  ) =>
-      Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          borderRadius: .circular(size / 6),
-          border: .all(
-            color: colour,
-            width: size / 16,
-          ),
-        ),
-      );
+  ) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      borderRadius: .circular(size / 6),
+      border: .all(
+        color: colour,
+        width: size / 16,
+      ),
+    ),
+  );
 
   /// Builds a square outline border, 1/16th the width of the square.
   static Widget squareOutline(
     BuildContext context,
     double size,
     Color colour,
-  ) =>
-      Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          border: .all(
-            color: colour,
-            width: size / 16,
-          ),
-        ),
-      );
+  ) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      border: .all(
+        color: colour,
+        width: size / 16,
+      ),
+    ),
+  );
 
   static MarkerBuilder corners([double scale = 0.2]) =>
       (context, size, colour) => CustomPaint(
-            painter: CornersPainter(colour: colour, scale: scale),
-            child: Container(
-              width: size,
-              height: size,
-            ),
-          );
+        painter: CornersPainter(colour: colour, scale: scale),
+        child: Container(
+          width: size,
+          height: size,
+        ),
+      );
 
   static MarkerBuilder cross([double scale = 0.75]) =>
       (context, size, colour) => CustomPaint(
-            painter: CrossPainter(colour: colour, scale: scale),
-            child: Container(width: size, height: size),
-          );
+        painter: CrossPainter(colour: colour, scale: scale),
+        child: Container(width: size, height: size),
+      );
 }
