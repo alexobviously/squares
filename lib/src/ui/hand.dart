@@ -1,6 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:badges/badges.dart' as badges;
-// todo: switch to material's built in badge
 import 'package:squares/squares.dart';
 
 /// A hand of pieces to drop from, such as in Crazyhouse.
@@ -30,10 +28,15 @@ class Hand extends StatelessWidget {
   final bool showCounts;
 
   /// Position of piece count badges.
-  final badges.BadgePosition? badgePosition;
+  final BadgePosition badgePosition;
 
   /// The style of the piece count badges.
-  final badges.BadgeStyle badgeStyle;
+  final BadgeStyle badgeStyle;
+
+  /// Optional custom builder for piece count badges. If provided, this is used
+  /// instead of the built-in [PieceBadge].
+  final Widget Function(BuildContext context, int count, Widget child)?
+      badgeBuilder;
 
   /// Alignment of piece widgets in the main row.
   final MainAxisAlignment mainAxisAlignment;
@@ -60,6 +63,7 @@ class Hand extends StatelessWidget {
   final Offset dragFeedbackOffset;
 
   const Hand({
+    super.key,
     required this.squareSize,
     this.stackPieces = true,
     this.theme = BoardTheme.blueGrey,
@@ -67,8 +71,9 @@ class Hand extends StatelessWidget {
     this.pieces = const [],
     this.fixedPieces = const [],
     this.showCounts = true,
-    this.badgePosition,
-    this.badgeStyle = const badges.BadgeStyle(),
+    this.badgePosition = const BadgePosition.topEnd(),
+    this.badgeStyle = const BadgeStyle(),
+    this.badgeBuilder,
     this.mainAxisAlignment = MainAxisAlignment.start,
     this.onTap,
     this.onDragStarted,
@@ -91,15 +96,14 @@ class Hand extends StatelessWidget {
     pieceMap.forEach((symbol, n) {
       Widget piece = _piece(context, symbol, n);
       if (n > 0 && showCounts) {
-        piece = badges.Badge(
-          position: badgePosition,
-          badgeStyle: badgeStyle,
-          badgeContent: Text(
-            '$n',
-            style: const TextStyle(color: Color(0xffffffff)),
-          ),
-          child: piece,
-        );
+        piece = badgeBuilder != null
+            ? badgeBuilder!(context, n, piece)
+            : PieceBadge(
+                position: badgePosition,
+                style: badgeStyle,
+                badgeContent: Text('$n'),
+                child: piece,
+              );
       }
       squares.add(piece);
     });

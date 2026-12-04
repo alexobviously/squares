@@ -9,4 +9,5 @@ export 'ui/overlay/input_overlay.dart';
 export 'ui/overlay/label_overlay.dart';
 export 'ui/overlay/square_number_overlay.dart';
 export 'ui/piece.dart';
+export 'ui/piece_badge.dart';
 export 'ui/piece_selector.dart';

@@ -10,8 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  
-  badges: ^3.0.2
   equatable: ^2.0.5
 
 dev_dependencies:
