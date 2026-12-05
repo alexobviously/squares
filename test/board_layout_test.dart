@@ -203,13 +203,13 @@ void main() {
       );
 
       await tester.pumpWidget(buildPieces(BoardState(board: before)));
-      expect(find.byType(MoveAnimation), findsNothing);
+      expect(find.byType(SlideTransition), findsNothing);
 
       // Horizontal move along an empty rank (0 -> 5): must animate (#22).
       await tester.pumpWidget(
         buildPieces(BoardState(board: after, lastFrom: 0, lastTo: 5)),
       );
-      expect(find.byType(MoveAnimation), findsOneWidget);
+      expect(find.byType(SlideTransition), findsOneWidget);
       await tester.pumpAndSettle();
 
       // Orientation flip with same board: must NOT re-animate.
@@ -218,8 +218,157 @@ void main() {
           BoardState(board: after, lastFrom: 0, lastTo: 5, orientation: .black),
         ),
       );
-      expect(find.byType(MoveAnimation), findsNothing);
+      expect(find.byType(SlideTransition), findsNothing);
     });
+
+    testWidgets(
+      'plays multi-piece animations, explode shards, and custom animations',
+      (
+        tester,
+      ) async {
+        final before = List.filled(64, '');
+        before[60] = 'K'; // e1
+        before[63] = 'R'; // h1
+        before[28] = 'q'; // e5 (will explode)
+
+        final after = List.filled(64, '');
+        after[62] = 'K'; // g1
+        after[61] = 'R'; // f1
+
+        Widget buildPieces(BoardState state) => Directionality(
+          textDirection: .ltr,
+          child: Overlay.wrap(
+            child: SizedBox(
+              width: 400,
+              height: 400,
+              child: BoardPieces(
+                pieceSet: PieceSet.letters(),
+                state: state,
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(buildPieces(BoardState(board: before)));
+
+        // Castling (2 slides) + exploded queen (5 shards) simultaneously.
+        await tester.pumpWidget(
+          buildPieces(
+            BoardState(
+              board: after,
+              animations: const [
+                SlideAnimation(from: 60, to: 62),
+                SlideAnimation(from: 63, to: 61),
+                ExplodeAnimation(square: 28, piece: 'q', shards: 5),
+              ],
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byType(SlideTransition), findsNWidgets(2));
+        expect(find.byType(ClipPath), findsNWidgets(5));
+
+        // After completion, transient shards and slides unmount cleanly.
+        await tester.pumpAndSettle();
+        expect(find.byType(SlideTransition), findsNothing);
+        expect(find.byType(ClipPath), findsNothing);
+
+        // CustomPieceAnimation works inline on a live piece.
+        await tester.pumpWidget(
+          buildPieces(
+            BoardState(
+              board: after,
+              animations: [
+                CustomPieceAnimation(
+                  square: 62,
+                  builder: (_, _, child, _) => KeyedSubtree(
+                    key: const ValueKey('custom-anim'),
+                    child: child,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byKey(const ValueKey('custom-anim')), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('custom-anim')), findsNothing);
+      },
+    );
+
+    testWidgets('animateDiff auto-diffs arbitrary position transitions', (
+      tester,
+    ) async {
+      final posA = List.filled(64, '');
+      posA[60] = 'K';
+      posA[63] = 'R';
+      posA[28] = 'q';
+
+      final posB = List.filled(64, '');
+      posB[62] = 'K'; // slid from 60
+      posB[61] = 'R'; // slid from 63
+      // q on 28 vanished (FadeOut), new N on 45 appeared (Drop)
+      posB[45] = 'N';
+
+      Widget buildPieces(BoardState state) => Directionality(
+        textDirection: .ltr,
+        child: Overlay.wrap(
+          child: SizedBox(
+            width: 400,
+            height: 400,
+            child: BoardPieces(
+              pieceSet: PieceSet.letters(),
+              state: state,
+              animateDiff: true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(buildPieces(BoardState(board: posA)));
+      await tester.pumpWidget(buildPieces(BoardState(board: posB)));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // K and R both slide, q fades out (Opacity), N drops in (Opacity).
+      expect(find.byType(SlideTransition), findsNWidgets(2));
+      expect(find.byType(Opacity), findsNWidgets(2));
+
+      await tester.pumpAndSettle();
+      expect(find.byType(SlideTransition), findsNothing);
+      expect(find.byType(Opacity), findsNothing);
+    });
+
+    test(
+      'PieceAnimation.diff pairs closest pieces and supports custom factories',
+      () {
+        final from = List.filled(64, '');
+        from[52] = 'P'; // e2
+        from[51] = 'P'; // d2
+        from[28] = 'q'; // e5 (removed)
+
+        final to = List.filled(64, '');
+        to[36] = 'P'; // e4 (closest to e2)
+        to[43] = 'P'; // d3 (closest to d2)
+        to[12] = 'N'; // e7 (appeared)
+
+        final anims = PieceAnimation.diff(
+          from,
+          to,
+          onRemove: (sq, piece) => ExplodeAnimation(square: sq, piece: piece),
+        );
+
+        expect(
+          anims,
+          unorderedEquals(const [
+            SlideAnimation(from: 52, to: 36),
+            SlideAnimation(from: 51, to: 43),
+            ExplodeAnimation(square: 28, piece: 'q'),
+            DropAnimation(square: 12),
+          ]),
+        );
+      },
+    );
   });
 
   group('BoardTargets & Dragging', () {
@@ -307,7 +456,7 @@ void main() {
         await tester.pumpWidget(
           buildBoard(BoardState(board: board2, lastFrom: 52, lastTo: 36)),
         );
-        expect(find.byType(MoveAnimation), findsOneWidget);
+        expect(find.byType(SlideTransition), findsOneWidget);
         await tester.pumpAndSettle();
       },
     );

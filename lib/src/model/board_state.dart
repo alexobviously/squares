@@ -27,6 +27,13 @@ class const BoardState({
 
   /// If a king is in check, which square is it on?
   final int? checkSquare,
+
+  /// Explicit piece animations to play when transitioning into this state
+  /// (e.g. castling king + rook, en passant fade-out, Crazyhouse drop, Atomic
+  /// explosions, or custom [PieceAnimation] subclasses).
+  ///
+  /// When empty, [BoardPieces] falls back to sliding [lastFrom] to [lastTo].
+  final List<PieceAnimation> animations = const [],
 }) {
   /// Determines which way around the board is facing.
   /// [Colour.white] will place the white pieces at the bottom,
@@ -45,8 +52,10 @@ class const BoardState({
     int? lastFrom,
     int? lastTo,
     int? checkSquare,
+    List<PieceAnimation>? animations,
     bool clearLastMove = false,
     bool clearCheck = false,
+    bool clearAnimations = false,
   }) {
     return BoardState(
       board: board ?? this.board,
@@ -55,6 +64,7 @@ class const BoardState({
       lastFrom: clearLastMove ? null : (lastFrom ?? this.lastFrom),
       lastTo: clearLastMove ? null : (lastTo ?? this.lastTo),
       checkSquare: clearCheck ? null : (checkSquare ?? this.checkSquare),
+      animations: clearAnimations ? const [] : (animations ?? this.animations),
     );
   }
 
@@ -71,6 +81,25 @@ class const BoardState({
 
   /// Returns a `BoardState` identical to this one, but with [orientation] flipped.
   BoardState flipped() => copyWith(orientation: orientation.opponent);
+
+  /// Returns a copy of this state with diff-based [animations] computed from
+  /// [previous] to this board — useful for undos and arbitrary position jumps.
+  BoardState animatedFrom(
+    BoardState previous, {
+    BoardSize size = .standard,
+    SlideAnimationFactory? onSlide,
+    SquareAnimationFactory? onAppear,
+    SquareAnimationFactory? onRemove,
+  }) => copyWith(
+    animations: PieceAnimation.diff(
+      previous.board,
+      board,
+      size: size,
+      onSlide: onSlide,
+      onAppear: onAppear,
+      onRemove: onRemove,
+    ),
+  );
 
   Colour playerForState(PlayState playState) =>
       playState == .theirTurn ? waitingPlayer : turn;
@@ -92,7 +121,8 @@ class const BoardState({
           lastFrom == other.lastFrom &&
           lastTo == other.lastTo &&
           checkSquare == other.checkSquare &&
-          listEquals(board, other.board);
+          listEquals(board, other.board) &&
+          listEquals(animations, other.animations);
 
   @override
   int get hashCode => Object.hash(
@@ -102,5 +132,6 @@ class const BoardState({
     lastFrom,
     lastTo,
     checkSquare,
+    Object.hashAll(animations),
   );
 }

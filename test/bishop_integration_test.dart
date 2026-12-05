@@ -155,5 +155,126 @@ void main() {
       expect(checkGame.inCheck, isTrue);
       expect(checkGame.resolvePremove(premove), isNull);
     });
+
+    test('generates castling, en passant, drop, and Atomic animations', () {
+      // Castling: king e1->g1 + rook h1->f1.
+      final castle = Game(
+        variant: .standard(),
+        fen: '4k3/8/8/8/8/8/8/4K2R w K - 0 1',
+      );
+      expect(castle.makeMoveString('e1g1'), isTrue);
+      final castleAnims = castle.boardState().animations;
+      expect(castleAnims, hasLength(2));
+      expect(
+        castleAnims,
+        containsAll([
+          SlideAnimation(
+            from: castle.size.denseSquareNumber('e1'),
+            to: castle.size.denseSquareNumber('g1'),
+          ),
+          SlideAnimation(
+            from: castle.size.denseSquareNumber('h1'),
+            to: castle.size.denseSquareNumber('f1'),
+          ),
+        ]),
+      );
+
+      // En passant: white pawn e5xd6 fades out black pawn on d5.
+      final ep = Game(
+        variant: .standard(),
+        fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',
+      );
+      expect(ep.makeMoveString('e5d6'), isTrue);
+      final epAnims = ep.boardState().animations;
+      expect(
+        epAnims,
+        containsAll([
+          SlideAnimation(
+            from: ep.size.denseSquareNumber('e5'),
+            to: ep.size.denseSquareNumber('d6'),
+          ),
+          FadeOutAnimation(
+            square: ep.size.denseSquareNumber('d5'),
+            piece: 'p',
+          ),
+        ]),
+      );
+
+      // Crazyhouse hand drop produces DropAnimation.
+      final zh = Game(
+        variant: CommonVariants.crazyhouse(),
+        fen: '4k3/8/8/8/8/8/8/4K3[N] w - - 0 1',
+      );
+      final drop = zh.generateLegalMoves().handDropMoves.first;
+      expect(zh.makeMove(drop), isTrue);
+      expect(
+        zh.boardState().animations,
+        [DropAnimation(square: drop.denseTo(zh.variant))],
+      );
+
+      // Atomic capture explodes attacker, victim, and adjacent non-pawns
+      // while sparing immune adjacent pawns.
+      final atomic = Game(
+        variant: CommonVariants.atomic(),
+        fen: '4k3/3prn2/4P3/3N4/8/8/8/4K3 w - - 0 1',
+      );
+      // White knight on d5 captures black rook on e7? Wait: d5->e7 is a knight move!
+      // Adjacent to e7: d7 (pawn, immune), f7 (knight, blasted), e6 (white pawn, immune).
+      expect(atomic.makeMoveString('d5e7'), isTrue);
+      final atomicAnims = atomic.boardState().animations;
+      final explodedSquares = atomicAnims
+          .whereType<ExplodeAnimation>()
+          .map((a) => (a.square, a.piece))
+          .toList();
+      expect(
+        explodedSquares,
+        containsAll([
+          (atomic.size.denseSquareNumber('e7'), 'N'), // attacker suicide
+          (atomic.size.denseSquareNumber('e7'), 'r'), // captured rook
+          (atomic.size.denseSquareNumber('f7'), 'n'), // blasted neighbour
+        ]),
+      );
+      // Adjacent pawns on d7 and e6 are immune in Atomic and must not explode.
+      expect(
+        explodedSquares.map((e) => e.$1),
+        isNot(contains(atomic.size.denseSquareNumber('d7'))),
+      );
+      expect(
+        explodedSquares.map((e) => e.$1),
+        isNot(contains(atomic.size.denseSquareNumber('e6'))),
+      );
+    });
+
+    test('squaresState supports animation overrides and animationBuilder', () {
+      final game = Game(variant: .standard());
+      expect(game.makeMoveString('e2e4'), isTrue);
+      final beforeUndo = game.boardSymbols();
+
+      // Customising via animationBuilder (e.g. adding an extra animation).
+      final extra = const DropAnimation(square: 0);
+      final built = game.squaresState(
+        .white,
+        animationBuilder: (_, defaults) => [...defaults, extra],
+      );
+      expect(built.board.animations, contains(extra));
+
+      // Overriding animations on undo using PieceAnimation.diff.
+      game.undo();
+      final afterUndo = game.squaresState(
+        .white,
+        animations: PieceAnimation.diff(beforeUndo, game.boardSymbols()),
+      );
+      expect(
+        afterUndo.board.animations,
+        [
+          SlideAnimation(
+            from: game.size.denseSquareNumber('e4'),
+            to: game.size.denseSquareNumber('e2'),
+          ),
+        ],
+      );
+      expect(afterUndo.board.lastFrom, isNull);
+      expect(afterUndo.board.lastTo, isNull);
+    });
   });
 }

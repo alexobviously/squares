@@ -28,6 +28,11 @@ class const BoardPieces({
   /// If true and there is a last move, it will be animated.
   final bool animatePieces = true,
 
+  /// If true, falls back to [PieceAnimation.diff] whenever the board changes
+  /// without explicit [BoardState.animations] or a last move (useful for
+  /// arbitrary position transitions, puzzles, and board editors).
+  final bool animateDiff = false,
+
   /// How long move animations take to play.
   final Duration animationDuration = Squares.defaultAnimationDuration,
 
@@ -62,19 +67,121 @@ class const BoardPieces({
   State<BoardPieces> createState() => _BoardPiecesState();
 }
 
-class _BoardPiecesState extends State<BoardPieces> {
+class _BoardPiecesState extends State<BoardPieces>
+    with SingleTickerProviderStateMixin {
   int? currentDrag;
-  bool animate = true;
-  bool afterDrag = false; // track drags so they're not animated
+  int? _lastDraggedFrom;
+  bool afterDrag = false; // track drags so the dragged piece isn't re-animated
+
+  late final AnimationController _controller = AnimationController(vsync: this)
+    ..addStatusListener(_onAnimationStatus);
+  List<PieceAnimation> _activeAnimations = const [];
+  Duration _batchDuration = .zero;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status == .completed && _activeAnimations.isNotEmpty) {
+      setState(() => _activeAnimations = const []);
+    }
+  }
 
   @override
   void didUpdateWidget(covariant BoardPieces oldWidget) {
-    // Only animate when the board position actually changes (not on orientation
-    // flips or selection updates) and not immediately after a drag.
-    animate =
-        !listEquals(oldWidget.state.board, widget.state.board) && !afterDrag;
+    final boardChanged = !listEquals(oldWidget.state.board, widget.state.board);
+    final explicitChanged =
+        widget.state.animations.isNotEmpty &&
+        !listEquals(oldWidget.state.animations, widget.state.animations);
+
+    if (widget.animatePieces && (boardChanged || explicitChanged)) {
+      final List<PieceAnimation> candidates;
+      if (widget.state.animations.isNotEmpty) {
+        candidates = widget.state.animations;
+      } else if (boardChanged &&
+          widget.state.lastFrom != null &&
+          widget.state.lastTo != null &&
+          widget.state.lastFrom != Squares.hand) {
+        candidates = [
+          SlideAnimation(
+            from: widget.state.lastFrom!,
+            to: widget.state.lastTo!,
+          ),
+        ];
+      } else if (boardChanged && widget.animateDiff) {
+        candidates = PieceAnimation.diff(
+          oldWidget.state.board,
+          widget.state.board,
+          size: widget.size,
+        );
+      } else {
+        candidates = const [];
+      }
+
+      // Skip sliding the piece the user physically dragged, while still
+      // playing companion animations (castling rook, captures, explosions).
+      final resolved = afterDrag
+          ? candidates
+                .where(
+                  (a) =>
+                      a is! SlideAnimation ||
+                      (_lastDraggedFrom != null && a.from != _lastDraggedFrom),
+                )
+                .toList()
+          : candidates;
+
+      _playAnimations(resolved);
+    } else if (!widget.animatePieces && _activeAnimations.isNotEmpty) {
+      _controller.stop();
+      _activeAnimations = const [];
+    }
+
     afterDrag = false;
+    _lastDraggedFrom = null;
     super.didUpdateWidget(oldWidget);
+  }
+
+  void _playAnimations(List<PieceAnimation> animations) {
+    if (animations.isEmpty) {
+      _controller.stop();
+      _activeAnimations = const [];
+      return;
+    }
+
+    Duration maxDuration = .zero;
+    for (final anim in animations) {
+      final d = anim.effectiveDuration(widget.animationDuration);
+      if (d > maxDuration) maxDuration = d;
+    }
+
+    if (maxDuration <= .zero) {
+      _controller.stop();
+      _activeAnimations = const [];
+      return;
+    }
+
+    _activeAnimations = animations;
+    _batchDuration = maxDuration;
+    _controller.duration = maxDuration;
+    _controller.forward(from: 0.0);
+  }
+
+  Animation<double> _progressFor(PieceAnimation anim) {
+    final d = anim.effectiveDuration(widget.animationDuration);
+    final end = _batchDuration.inMicroseconds > 0
+        ? (d.inMicroseconds / _batchDuration.inMicroseconds).clamp(0.0, 1.0)
+        : 1.0;
+    return CurvedAnimation(
+      parent: _controller,
+      curve: Interval(
+        0.0,
+        end,
+        curve: anim.effectiveCurve(widget.animationCurve),
+      ),
+    );
   }
 
   @override
@@ -88,19 +195,121 @@ class _BoardPiecesState extends State<BoardPieces> {
           final count = board.length < widget.size.numSquares
               ? board.length
               : widget.size.numSquares;
+
+          final animInfo = PieceAnimationContext(
+            size: widget.size,
+            orientation: widget.state.orientation,
+            squareSize: squareSize,
+            defaultDuration: widget.animationDuration,
+            defaultCurve: widget.animationCurve,
+          );
+
+          final liveAnims = <int, PieceAnimation>{};
+          final belowTransient = <PieceAnimation>[];
+          final aboveTransient = <PieceAnimation>[];
+          for (final anim in _activeAnimations) {
+            if (anim.square < 0 || anim.square >= widget.size.numSquares) {
+              continue;
+            }
+            if (anim.isTransient) {
+              if (anim is ExplodeAnimation) {
+                aboveTransient.add(anim);
+              } else {
+                belowTransient.add(anim);
+              }
+            } else {
+              liveAnims[anim.square] = anim;
+            }
+          }
+
+          final staticPieces = <Widget>[];
+          final animatedPieces = <Widget>[];
+          for (int id = 0; id < count; id++) {
+            if (board[id].isEmpty) continue;
+            final anim = liveAnims[id];
+            final positioned = _positionedPiece(
+              context,
+              id,
+              board[id],
+              squareSize,
+              anim,
+              animInfo,
+            );
+            if (anim != null) {
+              animatedPieces.add(positioned);
+            } else {
+              staticPieces.add(positioned);
+            }
+          }
+
           return SizedBox(
             width: squareSize * widget.size.h,
             height: squareSize * widget.size.v,
             child: Stack(
               clipBehavior: .none,
               children: [
-                for (int id = 0; id < count; id++)
-                  if (board[id].isNotEmpty)
-                    _positionedPiece(context, id, board[id], squareSize),
+                for (int i = 0; i < belowTransient.length; i++)
+                  _positionedTransient(
+                    context,
+                    belowTransient[i],
+                    i,
+                    squareSize,
+                    animInfo,
+                  ),
+                ...staticPieces,
+                ...animatedPieces,
+                for (int i = 0; i < aboveTransient.length; i++)
+                  _positionedTransient(
+                    context,
+                    aboveTransient[i],
+                    belowTransient.length + i,
+                    squareSize,
+                    animInfo,
+                  ),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  (double, double) _squareOffset(int id, double squareSize) {
+    int rank = id ~/ widget.size.h;
+    int file = id % widget.size.h;
+    if (widget.state.orientation == .black) {
+      rank = widget.size.v - rank - 1;
+      file = widget.size.h - file - 1;
+    }
+    return (file * squareSize, rank * squareSize);
+  }
+
+  Widget _positionedTransient(
+    BuildContext context,
+    PieceAnimation anim,
+    int index,
+    double squareSize,
+    PieceAnimationContext animInfo,
+  ) {
+    final (left, top) = _squareOffset(anim.square, squareSize);
+    final pieceChild = SizedBox(
+      width: squareSize,
+      height: squareSize,
+      child: Padding(
+        padding: .all(widget.piecePadding * squareSize),
+        child: FittedBox(
+          child: widget.pieceSet.piece(context, anim.piece!),
+        ),
+      ),
+    );
+    return Positioned(
+      key: ValueKey(('transient', index, anim.square, anim.piece)),
+      left: left,
+      top: top,
+      width: squareSize,
+      height: squareSize,
+      child: IgnorePointer(
+        child: anim.build(context, _progressFor(anim), pieceChild, animInfo),
       ),
     );
   }
@@ -110,13 +319,10 @@ class _BoardPiecesState extends State<BoardPieces> {
     int id,
     String symbol,
     double squareSize,
+    PieceAnimation? animation,
+    PieceAnimationContext animInfo,
   ) {
-    int rank = id ~/ widget.size.h;
-    int file = id % widget.size.h;
-    if (widget.state.orientation == .black) {
-      rank = widget.size.v - rank - 1;
-      file = widget.size.h - file - 1;
-    }
+    final (left, top) = _squareOffset(id, squareSize);
 
     final Colour player = playerForPiece(symbol);
     final bool draggable =
@@ -144,34 +350,14 @@ class _BoardPiecesState extends State<BoardPieces> {
       ),
     );
 
-    Widget child = p;
-    if (widget.state.lastTo == id &&
-        widget.state.lastFrom != null &&
-        widget.state.lastFrom != Squares.hand &&
-        widget.animatePieces &&
-        animate) {
-      int orientation = widget.state.orientation == .white ? 1 : -1;
-      child = MoveAnimation(
-        x:
-            -widget.size
-                .fileDiff(widget.state.lastFrom!, widget.state.lastTo!)
-                .toDouble() *
-            orientation,
-        y:
-            widget.size
-                .rankDiff(widget.state.lastFrom!, widget.state.lastTo!)
-                .toDouble() *
-            orientation,
-        duration: widget.animationDuration,
-        curve: widget.animationCurve,
-        child: p,
-      );
-    }
+    final child = animation != null
+        ? animation.build(context, _progressFor(animation), p, animInfo)
+        : p;
 
     return Positioned(
       key: ValueKey(id),
-      left: file * squareSize,
-      top: rank * squareSize,
+      left: left,
+      top: top,
       width: squareSize,
       height: squareSize,
       child: child,
@@ -195,7 +381,10 @@ class _BoardPiecesState extends State<BoardPieces> {
     coordinator?.lastDropRejected = false;
     setState(() {
       currentDrag = null;
-      if (details.wasAccepted && !rejected) afterDrag = true;
+      if (details.wasAccepted && !rejected) {
+        afterDrag = true;
+        _lastDraggedFrom = id;
+      }
     });
     if (rejected) {
       widget.onDragCancelled?.call(id);

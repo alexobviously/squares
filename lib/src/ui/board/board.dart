@@ -83,6 +83,10 @@ class const BoardWidget({
   /// If true and there is a last move, it will be animated.
   final bool animatePieces = true,
 
+  /// If true, falls back to [PieceAnimation.diff] whenever the board changes
+  /// without explicit [BoardState.animations] or a last move.
+  final bool animateDiff = false,
+
   /// How long move animations take to play.
   final Duration animationDuration = Squares.defaultAnimationDuration,
 
@@ -229,6 +233,7 @@ class _BoardWidgetState extends State<BoardWidget> {
                           dragFeedbackOffset: widget.dragFeedbackOffset,
                           onDragCancelled: widget.onDragCancel,
                           animatePieces: widget.animatePieces,
+                          animateDiff: widget.animateDiff,
                           animationDuration: widget.animationDuration,
                           animationCurve: widget.animationCurve,
                           ignoreGestures: widget.externalDrag,
