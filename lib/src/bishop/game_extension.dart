@@ -8,14 +8,6 @@ typedef MoveAnimationBuilder = List<PieceAnimation> Function(
   List<PieceAnimation> defaults,
 );
 
-/// Optional callback to customise, filter, or extend the default
-/// [PieceAnimation]s produced for a Bishop [bp.Game]'s latest move.
-typedef MoveAnimationBuilder =
-    List<PieceAnimation> Function(
-      bp.Game game,
-      List<PieceAnimation> defaults,
-    );
-
 extension SquaresGameExtensions on bp.Game {
   /// Gets the current [SquaresGameState].
   SquaresGameState get gameState => gameOver ? .finished : .playing;

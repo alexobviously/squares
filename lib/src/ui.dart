@@ -1,4 +1,5 @@
 export 'ui/animated_decoration_container.dart';
+export 'ui/animations/piece_animation.dart';
 export 'ui/board/board.dart';
 export 'ui/board_controller.dart';
 export 'ui/drag_target_feedback.dart';
@@ -9,6 +10,5 @@ export 'ui/overlay/input_overlay.dart';
 export 'ui/overlay/label_overlay.dart';
 export 'ui/overlay/square_number_overlay.dart';
 export 'ui/piece.dart';
-export 'ui/piece_animation.dart';
 export 'ui/piece_badge.dart';
 export 'ui/piece_selector.dart';
