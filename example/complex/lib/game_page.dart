@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bishop/bishop.dart' as bp;
 import 'package:flutter/services.dart';
 import 'package:squares_complex/game_controller.dart';
@@ -46,58 +48,92 @@ class _GamePageState extends State<GamePage> {
       bloc: widget.game,
       builder: (context, state) {
         Colour orientation = state.board.orientation;
-        return Container(
-          // width: MediaQuery.of(context).size.width * 0.9,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (hands) _hand(orientation.opponent),
-              Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: BoardController(
-                      state: state.board,
-                      playState: state.state,
-                      pieceSet: widget.game.isXiangqi
-                          ? widget.xiangqiPieceSet
-                          : widget.pieceSet,
-                      theme: widget.theme,
-                      variant: state.variant,
-                      markerTheme: widget.markerTheme,
-                      onMove: _onMove,
-                      onPremove: _onPremove,
-                      moves: state.moves,
-                      selectedHandPiece: _selectedHandPiece,
-                      onClearHandSelection: () =>
-                          setState(() => _selectedHandPiece = null),
-                      draggable: true,
-                      dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
-                      dragFeedbackOffset: kIsWeb
-                          ? const Offset(0.0, 0.0)
-                          : const Offset(0.0, -1.0),
-                      dragTargetFeedback: ColourDragTargetFeedback.fromTheme(
-                        theme: widget.theme,
-                        shape: widget.game.isXiangqi
-                            ? BoxShape.circle
-                            : BoxShape.rectangle,
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const handGap = 4.0;
+                    final extraVertical = hands ? handGap * 2 : 0.0;
+                    final totalV = state.size.v + (hands ? 2 : 0);
+                    final squareSize = math.min(
+                      constraints.maxWidth / state.size.h,
+                      math.max(0.0, constraints.maxHeight - extraVertical) /
+                          totalV,
+                    );
+                    final boardWidth = squareSize * state.size.h;
+                    final boardHeight = squareSize * state.size.v;
+
+                    return Center(
+                      child: SizedBox(
+                        width: boardWidth,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (hands) ...[
+                              _hand(orientation.opponent, state, squareSize),
+                              const SizedBox(height: handGap),
+                            ],
+                            SizedBox(
+                              width: boardWidth,
+                              height: boardHeight,
+                              child: BoardController(
+                                state: state.board,
+                                playState: state.state,
+                                pieceSet: widget.game.isXiangqi
+                                    ? widget.xiangqiPieceSet
+                                    : widget.pieceSet,
+                                theme: widget.theme,
+                                variant: state.variant,
+                                markerTheme: widget.markerTheme,
+                                onMove: _onMove,
+                                onPremove: _onPremove,
+                                moves: state.moves,
+                                selectedHandPiece: _selectedHandPiece,
+                                onClearHandSelection: () =>
+                                    setState(() => _selectedHandPiece = null),
+                                draggable: true,
+                                dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
+                                dragFeedbackOffset: kIsWeb
+                                    ? const Offset(0.0, 0.0)
+                                    : const Offset(0.0, -1.0),
+                                dragTargetFeedback:
+                                    ColourDragTargetFeedback.fromTheme(
+                                      theme: widget.theme,
+                                      shape: widget.game.isXiangqi
+                                          ? BoxShape.circle
+                                          : BoxShape.rectangle,
+                                    ),
+                                background: widget.game.isXiangqi
+                                    ? Squares.xiangqiBackground
+                                    : null,
+                                backgroundConfig: widget.game.isXiangqi
+                                    ? BackgroundConfig.xiangqi
+                                    : BackgroundConfig.standard,
+                                labelConfig: widget.game.isXiangqi
+                                    ? LabelConfig.disabled
+                                    : LabelConfig.standard,
+                                piecePadding: widget.game.isXiangqi
+                                    ? 0.075
+                                    : 0.0,
+                              ),
+                            ),
+                            if (hands) ...[
+                              const SizedBox(height: handGap),
+                              _hand(orientation, state, squareSize),
+                            ],
+                          ],
+                        ),
                       ),
-                      background: widget.game.isXiangqi
-                          ? Squares.xiangqiBackground
-                          : null,
-                      backgroundConfig: widget.game.isXiangqi
-                          ? BackgroundConfig.xiangqi
-                          : BackgroundConfig.standard,
-                      labelConfig: widget.game.isXiangqi
-                          ? LabelConfig.disabled
-                          : LabelConfig.standard,
-                      piecePadding: widget.game.isXiangqi ? 0.075 : 0.0,
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
-              if (hands) _hand(orientation),
-              Row(
+            ),
+            Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   TextButton.icon(
@@ -136,8 +172,7 @@ class _GamePageState extends State<GamePage> {
                   ),
                 ),
             ],
-          ),
-        );
+          );
       },
     );
   }
@@ -149,43 +184,29 @@ class _GamePageState extends State<GamePage> {
         .showSnackBar(SnackBar(content: Text(snackbarString)));
   }
 
-  Widget _hand(Colour player) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Container(
-        color: widget.theme.lightSquare,
-        child: BlocBuilder<GameController, GameState>(
-          bloc: widget.game,
-          builder: (context, state) {
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                double width = constraints.maxWidth;
-                double squareSize = width / state.size.h;
-                final activePlayer = state.board.playerForState(state.state);
-                final canTap =
-                    player == activePlayer &&
-                    (state.state == .ourTurn || state.state == .theirTurn);
-                return HandWidget(
-                  theme: widget.theme,
-                  pieceSet: widget.pieceSet,
-                  pieces: state.hands[player],
-                  fixedPieces: widget.game.variant!.commonPieceSymbols.reversed
-                      .map((x) => player == .white ? x : x.toLowerCase())
-                      .toList(),
-                  squareSize: squareSize,
-                  badgeStyle: const BadgeStyle(badgeColor: Colors.blue),
-                  selectedPiece: canTap ? _selectedHandPiece : null,
-                  onTap: canTap
-                      ? (symbol) => setState(
-                          () => _selectedHandPiece =
-                              _selectedHandPiece == symbol ? null : symbol,
-                        )
-                      : null,
-                );
-              },
-            );
-          },
-        ),
+  Widget _hand(Colour player, GameState state, double squareSize) {
+    final activePlayer = state.board.playerForState(state.state);
+    final canTap =
+        player == activePlayer &&
+        (state.state == .ourTurn || state.state == .theirTurn);
+    return Container(
+      color: widget.theme.lightSquare,
+      child: HandWidget(
+        theme: widget.theme,
+        pieceSet: widget.pieceSet,
+        pieces: state.hands[player],
+        fixedPieces: widget.game.variant!.commonPieceSymbols.reversed
+            .map((x) => player == .white ? x : x.toLowerCase())
+            .toList(),
+        squareSize: squareSize,
+        badgeStyle: const BadgeStyle(badgeColor: Colors.blue),
+        selectedPiece: canTap ? _selectedHandPiece : null,
+        onTap: canTap
+            ? (symbol) => setState(
+                () => _selectedHandPiece =
+                    _selectedHandPiece == symbol ? null : symbol,
+              )
+            : null,
       ),
     );
   }

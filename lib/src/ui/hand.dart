@@ -71,13 +71,14 @@ class const HandWidget({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    Map<String, int> pieceMap = {};
-    for (String p in fixedPieces) {
-      pieceMap[p] = 0;
-    }
+    final pieceMap = <String, int>{
+      for (final p in fixedPieces) p: 0,
+    };
+
     for (String p in pieces) {
       pieceMap[p] = (!pieceMap.containsKey(p) ? 1 : pieceMap[p]! + 1);
     }
+
     List<Widget> squares = [];
     pieceMap.forEach((symbol, n) {
       Widget piece = _piece(context, symbol, n);
@@ -93,6 +94,7 @@ class const HandWidget({
       }
       squares.add(piece);
     });
+
     return SizedBox(
       height: squareSize,
       child: Row(

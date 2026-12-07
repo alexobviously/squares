@@ -78,30 +78,34 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                             markerTheme: state.markerTheme,
                           );
                           return Card(
-                            child: Stack(
+                            child: Column(
                               children: [
-                                page,
-                                Positioned(
-                                  top: 4.0,
-                                  right: 4.0,
-                                  child: IconButton(
-                                    icon: const Icon(Icons.open_in_full),
-                                    onPressed: () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            GameFullscreen(page),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4.0,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(Icons.close),
+                                        onPressed: () => cubit.removeGame(i),
                                       ),
-                                    ),
+                                      IconButton(
+                                        icon: const Icon(Icons.open_in_full),
+                                        onPressed: () =>
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    GameFullscreen(page),
+                                              ),
+                                            ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                Positioned(
-                                  top: 4.0,
-                                  left: 4.0,
-                                  child: IconButton(
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () => cubit.removeGame(i),
-                                  ),
-                                ),
+                                Expanded(child: page),
                               ],
                             ),
                           );
