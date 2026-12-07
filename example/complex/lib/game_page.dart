@@ -172,7 +172,7 @@ class _GamePageState extends State<GamePage> {
             Container(
               color: widget.theme.lightSquare.withValues(alpha: 0.5),
               child: SelectableText(
-                state.board.fen(state.size),
+                widget.game.game!.fen,
                 textAlign: TextAlign.center,
                 minLines: 2,
               ),

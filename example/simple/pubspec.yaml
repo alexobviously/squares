@@ -3,7 +3,7 @@ description: A barebones example of how to use Squares.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 0.1.0
+version: 0.2.0
 
 environment:
   sdk: ^3.14.0
