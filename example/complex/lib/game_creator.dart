@@ -184,6 +184,7 @@ class _GameCreatorState extends State<GameCreator> {
             onPressed: _goToBoardEditor,
             child: const Text('Board Editor'),
           ),
+          const SizedBox(height: 12),
           ElevatedButton(
             onPressed: _create,
             child: const Text('Create Game'),

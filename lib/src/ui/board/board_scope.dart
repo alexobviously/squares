@@ -42,6 +42,7 @@ class const BoardLayoutBuilder({
     if (scope != null && scope.size == size) {
       return builder(context, scope.squareSize);
     }
+
     return AspectRatio(
       aspectRatio: size.aspectRatio,
       child: LayoutBuilder(

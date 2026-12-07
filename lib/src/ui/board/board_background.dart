@@ -54,6 +54,7 @@ class _BoardBackgroundState extends State<BoardBackground>
     if (widget.highlightDuration != oldWidget.highlightDuration) {
       _controller.duration = widget.highlightDuration;
     }
+
     if (!mapEquals(oldWidget.highlights, widget.highlights)) {
       _previousHighlights = oldWidget.highlights;
       if (widget.highlightDuration == .zero) {

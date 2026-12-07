@@ -48,13 +48,14 @@ class const PieceWidget({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    if (!interactible) return IgnorePointer(child: child);
-    Widget piece = onTap != null
+    final fitted = FittedBox(child: child);
+    if (!interactible) return IgnorePointer(child: fitted);
+    final piece = onTap != null
         ? GestureDetector(
             onTap: onTap,
-            child: child,
+            child: fitted,
           )
-        : child;
+        : fitted;
     if (!draggable) return piece;
 
     return LayoutBuilder(
@@ -91,7 +92,7 @@ class const PieceWidget({
           onDraggableCanceled: (_, _) => onDragCancelled?.call(),
           onDragEnd: onDragEnd,
           maxSimultaneousDrags: 1,
-          child: FittedBox(child: piece),
+          child: piece,
         );
       },
     );
