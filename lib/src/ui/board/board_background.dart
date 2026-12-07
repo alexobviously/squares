@@ -34,6 +34,10 @@ class const BoardBackground({
   /// Duration of highlight colour cross-fade animations.
   /// Set to [Duration.zero] for instant highlights.
   final Duration highlightDuration = const Duration(milliseconds: 100),
+
+  /// Dense square indices that are blocked/holes (`*`) and should be omitted
+  /// (or filled with [BackgroundConfig.blockedSquareColor]).
+  final Set<int> blockedSquares = const {},
 }) extends StatefulWidget {
   @override
   State<BoardBackground> createState() => _BoardBackgroundState();
@@ -88,6 +92,7 @@ class _BoardBackgroundState extends State<BoardBackground>
               theme: widget.theme,
               previousHighlights: _previousHighlights,
               highlights: widget.highlights,
+              blockedSquares: widget.blockedSquares,
               animation: _controller,
             ),
           ),
@@ -150,6 +155,7 @@ class _BoardBackgroundPainter({
   required final BoardTheme theme,
   required final Map<int, HighlightType> previousHighlights,
   required final Map<int, HighlightType> highlights,
+  required final Set<int> blockedSquares,
   required final Animation<double> animation,
 }) extends CustomPainter {
   this : super(repaint: animation);
@@ -181,6 +187,22 @@ class _BoardBackgroundPainter({
     for (int rank = 0; rank < size.v; rank++) {
       for (int file = 0; file < size.h; file++) {
         final id = size.denseSquare(rank, file, orientation);
+        if (blockedSquares.contains(id)) {
+          if (config.blockedSquareColor case final holeColor?
+              when holeColor.a > 0.0) {
+            paint.color = holeColor;
+            canvas.drawRect(
+              Rect.fromLTWH(
+                file * squareSize,
+                rank * squareSize,
+                squareSize,
+                squareSize,
+              ),
+              paint,
+            );
+          }
+          continue;
+        }
         final nextHighlight = highlights[id];
         final prevHighlight = previousHighlights[id];
         final nextColour = _squareColour(rank, file, nextHighlight);
@@ -229,5 +251,6 @@ class _BoardBackgroundPainter({
       orientation != oldDelegate.orientation ||
       theme != oldDelegate.theme ||
       !mapEquals(highlights, oldDelegate.highlights) ||
-      !mapEquals(previousHighlights, oldDelegate.previousHighlights);
+      !mapEquals(previousHighlights, oldDelegate.previousHighlights) ||
+      !setEquals(blockedSquares, oldDelegate.blockedSquares);
 }

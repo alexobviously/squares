@@ -9,8 +9,8 @@
 - Added `PieceSelectorConfig` (supporting a variety of customisation options including full `builder` param), edge clamping in `PositionedPieceSelector`, `BoardController.onRequestPieceSelection` for custom modal/dialog pickers, and forwarded `markerTheme` to `PositionedPieceSelector` (fix) (#11).
 - Clicking to drop from `HandWidget` now works (still requires a little polish but ok for now).
 - Added `RegionOverlay` for rendering Bishop `Region`s (such as King of the Hill zones, Legan promotion zones, and Xiangqi palaces) with a single-`CustomPaint` fill + outer-perimeter border or a custom `squareBuilder`, plus `BoardController.onSelectionChanged` for conditional overlays. Will consider some built in defaults in a following version.
+- Added support for blocked/hole squares (`*`): omitted as transparent cutouts in `BoardBackground` (or filled with `BackgroundConfig.blockedSquareColor`) and skipped in `BoardPieces` unless the `PieceSet` defines a custom `'*'` widget, enabling disappearing-tile variants (Joust) and shaped boards (Troitzky Chess).
 - Added tests lol
-
 
 ### 1.2.1
 - `DragTargetFeedback`: used to build visual feedback for pieces hovering over drag targets in `BoardTargets` / `Board` / `BoardController`.

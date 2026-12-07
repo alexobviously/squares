@@ -222,15 +222,17 @@ class _BoardPiecesState extends State<BoardPieces>
             }
           }
 
+          final hideBlockers = !widget.pieceSet.pieces.containsKey('*');
           final staticPieces = <Widget>[];
           final animatedPieces = <Widget>[];
           for (int id = 0; id < count; id++) {
-            if (board[id].isEmpty) continue;
+            final symbol = board[id];
+            if (symbol.isEmpty || (hideBlockers && symbol == '*')) continue;
             final anim = liveAnims[id];
             final positioned = _positionedPiece(
               context,
               id,
-              board[id],
+              symbol,
               squareSize,
               anim,
               animInfo,

@@ -214,6 +214,17 @@ class _BoardWidgetState extends State<BoardWidget> {
                                 : .premove,
                           ),
                           markerTheme: widget.markerTheme,
+                          blockedSquares:
+                              widget.pieceSet.pieces.containsKey('*')
+                              ? const {}
+                              : {
+                                  for (
+                                    int i = 0;
+                                    i < widget.state.board.length;
+                                    i++
+                                  )
+                                    if (widget.state.board[i] == '*') i,
+                                },
                         ),
                         if (widget.labelConfig.showLabels)
                           LabelOverlay(

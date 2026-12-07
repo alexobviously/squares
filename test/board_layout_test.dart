@@ -782,6 +782,52 @@ void main() {
       }
     });
   });
+
+  group('Blocked squares (*)', () {
+    testWidgets(
+      'hides * pieces by default and renders custom * widget when provided',
+      (
+        tester,
+      ) async {
+        final board = List.filled(64, '');
+        board[0] = '*';
+        board[1] = '*';
+        board[60] = 'N';
+
+        Widget buildBoard(PieceSet pieceSet) => Directionality(
+          textDirection: .ltr,
+          child: Overlay.wrap(
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: 400,
+                height: 400,
+                child: BoardWidget(
+                  state: BoardState(board: board),
+                  pieceSet: pieceSet,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        // Default PieceSet without '*': only N is mounted as a PieceWidget.
+        await tester.pumpWidget(buildBoard(PieceSet.letters()));
+        expect(find.byType(PieceWidget), findsOneWidget);
+
+        // Custom PieceSet with '*': mounts all 3 (N + 2 custom blockers).
+        final withBlocker = PieceSet(
+          pieces: {
+            ...PieceSet.letters().pieces,
+            '*': (_) => const SizedBox(key: ValueKey('custom-blocker')),
+          },
+        );
+        await tester.pumpWidget(buildBoard(withBlocker));
+        expect(find.byType(PieceWidget), findsNWidgets(3));
+        expect(find.byKey(const ValueKey('custom-blocker')), findsNWidgets(2));
+      },
+    );
+  });
 }
 
 class const _RecordingFeedback(final List<(int, bool)> events)

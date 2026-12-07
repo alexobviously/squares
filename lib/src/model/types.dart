@@ -179,6 +179,12 @@ class const BackgroundConfig({
   /// A `BoxDecoration` that will be applied to the main Container for each
   /// square. You can use this to change its shape, e.g. to make it a circle.
   final BoxDecoration squareDecoration = const BoxDecoration(),
+
+  /// Optional colour used to paint blocked/hole squares (`*`) when the
+  /// [PieceSet] does not define a custom `'*'` widget. When null (default),
+  /// blocked squares are left transparent so they act as cutouts in the board
+  /// (e.g. for Joust or circular shaped boards like Troitzky Chess).
+  final Color? blockedSquareColor,
 }) {
   static const standard = BackgroundConfig();
   static const noBackground = BackgroundConfig(
