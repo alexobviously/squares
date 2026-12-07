@@ -5,6 +5,8 @@
 - Renamed all widgets from e.g. `Piece` to `PieceWidget` for clarity.
 - Optimised board rendering: added `BoardScope` / `BoardLayoutBuilder` to share `squareSize` from a single `LayoutBuilder` (with standalone fallback), replaced `BoardBackground`'s per-square `AnimatedDecorationContainer` grid with a single `CustomPaint` + single-controller highlight cross-fade, and switched `BoardPieces` to a `Positioned` `Stack` mounting only occupied squares.
 - Replaced per-square `DragTarget` and `GestureDetector` grids with a single board-level `DragTarget` and pointer-down `Listener`, plus a configurable `dragStartDistance` threshold (default `4.0` px) on `PieceWidget` to prevent tap-to-select from flashing drag feedback.
+- Replaced single-move MoveAnimation with an extensible multi-piece PieceAnimation system (SlideAnimation, DropAnimation, FadeOutAnimation, shattering ExplodeAnimation, CustomPieceAnimation), automatic Bishop animations for castling/en passant/drops/Atomic explosions (with animationBuilder / animations overrides on squaresState), and diff-based transitions via PieceAnimation.diff, BoardState.animatedFrom, and animateDiff.
+- Added `PieceSelectorConfig` (supporting a variety of customisation options including full `builder` param), edge clamping in `PositionedPieceSelector`, `BoardController.onRequestPieceSelection` for custom modal/dialog pickers, and forwarded `markerTheme` to `PositionedPieceSelector` (fix) (#11).
 - Added tests lol
 
 

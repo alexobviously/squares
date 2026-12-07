@@ -561,6 +561,179 @@ void main() {
       },
     );
   });
+
+  group('PieceSelector customisation', () {
+    testWidgets(
+      'clamps horizontal selector to board edges and supports builders',
+      (
+        tester,
+      ) async {
+        const data = PieceSelectorData(
+          square: 7, // h8 (top-right corner on 400x400 board)
+          startLight: false,
+          pieces: ['Q', 'R', 'B', 'N'],
+        );
+        int? selected;
+
+        // Horizontal selector anchored at top-right corner must clamp inside 400px width.
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: 400,
+                height: 400,
+                child: Stack(
+                  children: [
+                    PositionedPieceSelector(
+                      data: data,
+                      boardState: BoardState(board: List.filled(64, '')),
+                      boardSize: .standard,
+                      theme: .blueGrey,
+                      pieceSet: PieceSet.letters(),
+                      squareSize: 50,
+                      config: const PieceSelectorConfig(
+                        direction: .horizontal,
+                        anchor: .square,
+                      ),
+                      onTap: (i) => selected = i,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final rect = tester.getRect(find.byType(PieceSelector));
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(400));
+        expect(rect.width, 200);
+        expect(rect.height, 50);
+
+        // Custom builder receives pieces and onSelect callback.
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: SizedBox(
+              width: 400,
+              height: 400,
+              child: Stack(
+                children: [
+                  PositionedPieceSelector(
+                    data: data,
+                    boardState: BoardState(board: List.filled(64, '')),
+                    boardSize: .standard,
+                    theme: .blueGrey,
+                    pieceSet: PieceSet.letters(),
+                    squareSize: 50,
+                    config: PieceSelectorConfig(
+                      anchor: .center,
+                      builder: (_, _, pieces, _, onSelect) => GestureDetector(
+                        key: const ValueKey('custom-selector'),
+                        onTap: () => onSelect(2),
+                        child: Row(mainAxisSize: .min, children: pieces),
+                      ),
+                    ),
+                    onTap: (i) => selected = i,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byKey(const ValueKey('custom-selector')));
+        expect(selected, 2);
+      },
+    );
+  });
+
+  group('PieceSelector customisation', () {
+    testWidgets('clamps horizontal selector to board edges and supports builders', (
+      tester,
+    ) async {
+      const data = PieceSelectorData(
+        square: 7, // h8 (top-right corner on 400x400 board)
+        startLight: false,
+        pieces: ['Q', 'R', 'B', 'N'],
+      );
+      int? selected;
+
+      // Horizontal selector anchored at top-right corner must clamp inside 400px width.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Align(
+            alignment: .topLeft,
+            child: SizedBox(
+              width: 400,
+              height: 400,
+              child: Stack(
+                children: [
+                  PositionedPieceSelector(
+                    data: data,
+                    boardState: BoardState(board: List.filled(64, '')),
+                    boardSize: .standard,
+                    theme: .blueGrey,
+                    pieceSet: PieceSet.letters(),
+                    squareSize: 50,
+                    config: const PieceSelectorConfig(
+                      direction: .horizontal,
+                      anchor: .square,
+                    ),
+                    onTap: (i) => selected = i,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final rect = tester.getRect(find.byType(PieceSelector));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(400));
+      expect(rect.width, 200);
+      expect(rect.height, 50);
+
+      // Custom builder receives pieces and onSelect callback.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: SizedBox(
+            width: 400,
+            height: 400,
+            child: Stack(
+              children: [
+                PositionedPieceSelector(
+                  data: data,
+                  boardState: BoardState(board: List.filled(64, '')),
+                  boardSize: .standard,
+                  theme: .blueGrey,
+                  pieceSet: PieceSet.letters(),
+                  squareSize: 50,
+                  config: PieceSelectorConfig(
+                    anchor: .center,
+                    builder: (_, _, pieces, _, onSelect) => GestureDetector(
+                      key: const ValueKey('custom-selector'),
+                      onTap: () => onSelect(2),
+                      child: Row(mainAxisSize: .min, children: pieces),
+                    ),
+                  ),
+                  onTap: (i) => selected = i,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('custom-selector')));
+      expect(selected, 2);
+    });
+  });
 }
 
 class const _RecordingFeedback(final List<(int, bool)> events)

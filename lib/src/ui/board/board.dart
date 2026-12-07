@@ -42,6 +42,9 @@ class const BoardWidget({
   /// Configuration of visible piece selectors (for promo and gating).
   final List<PieceSelectorData> pieceSelectors = const [],
 
+  /// Visual and layout configuration for visible piece selectors.
+  final PieceSelectorConfig pieceSelectorConfig = .standard,
+
   /// Whether pieces should be draggable or not.
   final bool draggable = true,
 
@@ -65,6 +68,9 @@ class const BoardWidget({
 
   /// Called when a piece selector receives user input.
   final void Function(PieceSelectorData data, int i)? onPieceSelected,
+
+  /// Called when the user taps outside a visible piece selector to dismiss it.
+  final VoidCallback? onDismissPieceSelector,
 
   /// Called when a piece drag is cancelled.
   final void Function(int)? onDragCancel,
@@ -244,14 +250,32 @@ class _BoardWidgetState extends State<BoardWidget> {
                       ],
                     ),
                   ),
+                  if (widget.pieceSelectors.isNotEmpty &&
+                      (widget.pieceSelectorConfig.dismissOnScrimTap ||
+                          widget.pieceSelectorConfig.scrimColor != null))
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: .opaque,
+                        onTap: widget.pieceSelectorConfig.dismissOnScrimTap
+                            ? widget.onDismissPieceSelector
+                            : null,
+                        child: ColoredBox(
+                          color:
+                              widget.pieceSelectorConfig.scrimColor ??
+                              const Color(0x00000000),
+                        ),
+                      ),
+                    ),
                   for (PieceSelectorData data in widget.pieceSelectors)
                     PositionedPieceSelector(
                       data: data,
                       boardState: widget.state,
                       boardSize: widget.size,
                       theme: widget.theme,
+                      markerTheme: widget.markerTheme,
                       pieceSet: widget.pieceSet,
                       squareSize: squareSize,
+                      config: widget.pieceSelectorConfig,
                       onTap: (i) => widget.onPieceSelected?.call(data, i),
                     ),
                 ],

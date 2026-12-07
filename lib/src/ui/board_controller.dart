@@ -106,6 +106,19 @@ class BoardController({
   /// below any visible piece selectors. Ensure these don't absorb any gestures
   /// to preserve board behaviour.
   final List<Widget> overlays = const [],
+
+  /// Visual and layout configuration for promotion and gating piece selectors.
+  final PieceSelectorConfig pieceSelectorConfig = .standard,
+
+  /// Optional override for presenting piece selection UI (e.g. a modal dialog
+  /// or bottom sheet). When set, [BoardController] invokes this instead of
+  /// showing the in-board [PieceSelector]; call `onSelect` with the chosen
+  /// index into `data.pieces`, or `null` to cancel.
+  final void Function(
+    PieceSelectorData data,
+    void Function(int? index) onSelect,
+  )?
+  onRequestPieceSelection,
 }) extends StatefulWidget {
   static final BuiltVariant _defaultVariant = BuiltVariant.fromData(
     Variant.standard(),
@@ -194,11 +207,13 @@ class _BoardControllerState extends State<BoardController> {
       selection: selection,
       target: target,
       pieceSelectors: pieceSelectors,
+      pieceSelectorConfig: widget.pieceSelectorConfig,
       markers: dests.map((e) => e.denseTo(variant)).toList(),
       onTap: _onTap,
       acceptDrag: _acceptDrag,
       validateDrag: _validateDrag,
       onPieceSelected: _onPieceSelected,
+      onDismissPieceSelector: _clearSelection,
       labelConfig: widget.labelConfig,
       backgroundConfig: widget.backgroundConfig,
       background: widget.background,
@@ -277,7 +292,15 @@ class _BoardControllerState extends State<BoardController> {
   };
 
   void _onPieceSelected(PieceSelectorData data, int index) {
-    if (pieceSelectors.isEmpty || selection == null || widget.onMove == null) {
+    if (pieceSelectors.isEmpty) return _closePieceSelectors();
+    _selectPiece(data, index);
+  }
+
+  void _selectPiece(PieceSelectorData data, int index) {
+    if (selection == null ||
+        widget.onMove == null ||
+        index < 0 ||
+        index >= data.pieces.length) {
       return _closePieceSelectors();
     }
     String? piece = data.pieces[index]?.toLowerCase();
@@ -439,18 +462,28 @@ class _BoardControllerState extends State<BoardController> {
       pieces = pieces.map<String?>((e) => e?.toUpperCase()).toList();
     }
 
-    setState(() {
-      pieceSelectors.add(
-        PieceSelectorData(
-          square: square,
-          startLight: widget.size.isLightSquare(square),
-          pieces: pieces,
-          gate: gate,
-          gatingSquare: gatingSquare,
-          disambiguateGating: disambiguateGating,
-        ),
-      );
-    });
+    final data = PieceSelectorData(
+      square: square,
+      startLight: widget.size.isLightSquare(square),
+      pieces: pieces,
+      gate: gate,
+      gatingSquare: gatingSquare,
+      disambiguateGating: disambiguateGating,
+    );
+
+    if (widget.onRequestPieceSelection != null) {
+      widget.onRequestPieceSelection!(data, (index) {
+        if (!mounted) return;
+        if (index == null) {
+          _clearSelection();
+        } else {
+          _selectPiece(data, index);
+        }
+      });
+      return;
+    }
+
+    setState(() => pieceSelectors.add(data));
   }
 
   void _closePieceSelectors() {

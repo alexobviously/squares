@@ -216,6 +216,80 @@ void main() {
     });
 
     testWidgets(
+      'promotion selector dismisses on scrim tap and supports onRequestPieceSelection',
+      (tester) async {
+        final game = Game(
+          variant: .standard(),
+          fen: '8/4P3/8/8/8/8/k7/4K3 w - - 0 1',
+        );
+        Move? played;
+
+        // 1. Default in-board selector: tapping outside dismisses it cleanly.
+        await tester.pumpWidget(
+          _wrapBoard(
+            BoardController(
+              state: game.boardState(.white),
+              playState: .ourTurn,
+              variant: game.variant,
+              pieceSet: pieceSet,
+              moves: game.generateLegalMoves(),
+              promotionBehaviour: .alwaysSelect,
+              onMove: (m) => played = m,
+            ),
+          ),
+        );
+
+        await tester.tapAt(_squareCenter('e7'));
+        await tester.pump();
+        await tester.tapAt(_squareCenter('e8'));
+        await tester.pump();
+        expect(find.byType(PieceSelector), findsOneWidget);
+
+        // Tap outside the selector (a1): closes selector without playing a move.
+        await tester.tapAt(_squareCenter('a1'));
+        await tester.pump();
+        expect(find.byType(PieceSelector), findsNothing);
+        expect(played, isNull);
+
+        // 2. Custom onRequestPieceSelection override (e.g. modal dialog).
+        PieceSelectorData? requested;
+        void Function(int?)? resolver;
+        await tester.pumpWidget(
+          _wrapBoard(
+            BoardController(
+              state: game.boardState(.white),
+              playState: .ourTurn,
+              variant: game.variant,
+              pieceSet: pieceSet,
+              moves: game.generateLegalMoves(),
+              promotionBehaviour: .alwaysSelect,
+              onMove: (m) => played = m,
+              onRequestPieceSelection: (data, onSelect) {
+                requested = data;
+                resolver = onSelect;
+              },
+            ),
+          ),
+        );
+
+        await tester.tapAt(_squareCenter('e7'));
+        await tester.pump();
+        await tester.tapAt(_squareCenter('e8'));
+        await tester.pump();
+        expect(find.byType(PieceSelector), findsNothing);
+        expect(requested, isNotNull);
+
+        // Pick Knight from the requested pieces.
+        final knightIdx = requested!.pieces.indexOf('N');
+        expect(knightIdx, greaterThanOrEqualTo(0));
+        resolver!(knightIdx);
+        await tester.pump();
+        expect(played, isNotNull);
+        expect(game.toAlgebraic(played!), 'e7e8n');
+      },
+    );
+
+    testWidgets(
       'premove survives orientation flip and resolves to a legal move on ourTurn',
       (tester) async {
         // Black to move; white premoves Qd1->d5 while d5 is empty.
