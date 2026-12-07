@@ -8,6 +8,7 @@ export 'ui/move_animation.dart';
 export 'ui/overlay/board_overlay.dart';
 export 'ui/overlay/input_overlay.dart';
 export 'ui/overlay/label_overlay.dart';
+export 'ui/overlay/region_overlay.dart';
 export 'ui/overlay/square_number_overlay.dart';
 export 'ui/piece.dart';
 export 'ui/piece_badge.dart';

@@ -128,6 +128,11 @@ class BoardController({
   /// Called when [selectedHandPiece] should be cleared (after a drop completes,
   /// or when the user taps a non-drop square).
   final VoidCallback? onClearHandSelection,
+
+  /// Called whenever the currently selected dense square index changes (or
+  /// becomes `null` when deselected). Useful for conditional overlays such as
+  /// showing a variant's promotion [RegionOverlay] only when a pawn is selected.
+  final void Function(int? square)? onSelectionChanged,
 }) extends StatefulWidget {
   static final BuiltVariant _defaultVariant = BuiltVariant.fromData(
     Variant.standard(),
@@ -301,11 +306,13 @@ class _BoardControllerState extends State<BoardController> {
     }
 
     if (target != null || premove != null) {
+      final hadSelection = selection != null;
       setState(() {
         premove = null;
         target = null;
         selection = null;
       });
+      if (hadSelection) widget.onSelectionChanged?.call(null);
     }
   }
 
@@ -433,6 +440,7 @@ class _BoardControllerState extends State<BoardController> {
   }
 
   void _setSelection(int square) {
+    final changed = selection != square;
     setState(() {
       selection = square;
       target = null;
@@ -440,15 +448,18 @@ class _BoardControllerState extends State<BoardController> {
       pieceSelectors = [];
       premove = null;
     });
+    if (changed) widget.onSelectionChanged?.call(square);
   }
 
   void _clearSelection() {
+    final changed = selection != null;
     setState(() {
       selection = null;
       target = null;
       dests = [];
       pieceSelectors = [];
     });
+    if (changed) widget.onSelectionChanged?.call(null);
   }
 
   void _setTarget(int square) {

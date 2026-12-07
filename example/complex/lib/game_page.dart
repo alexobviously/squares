@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:bishop/bishop.dart' as bp;
 import 'package:flutter/services.dart';
 import 'package:squares_complex/game_controller.dart';
+import 'package:squares_complex/region_underlays.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,17 +23,24 @@ class const GamePage({
 
 class _GamePageState extends State<GamePage> {
   String? _selectedHandPiece;
+  int? _selectedSquare;
 
   void _flipBoard() => widget.game.flipBoard();
   void _resign() => widget.game.resign();
 
   void _onMove(Move move) {
-    setState(() => _selectedHandPiece = null);
+    setState(() {
+      _selectedHandPiece = null;
+      _selectedSquare = null;
+    });
     widget.game.makeMove(move);
   }
 
   void _onPremove(Move move) {
-    setState(() => _selectedHandPiece = null);
+    setState(() {
+      _selectedHandPiece = null;
+      _selectedSquare = null;
+    });
     widget.game.makeMove(move);
   }
 
@@ -95,6 +103,13 @@ class _GamePageState extends State<GamePage> {
                                 selectedHandPiece: _selectedHandPiece,
                                 onClearHandSelection: () =>
                                     setState(() => _selectedHandPiece = null),
+                                onSelectionChanged: (sq) =>
+                                    setState(() => _selectedSquare = sq),
+                                underlays: buildRegionUnderlays(
+                                  state,
+                                  isXiangqi: widget.game.isXiangqi,
+                                  selectedSquare: _selectedSquare,
+                                ),
                                 draggable: true,
                                 dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
                                 dragFeedbackOffset: kIsWeb
@@ -134,45 +149,45 @@ class _GamePageState extends State<GamePage> {
               ),
             ),
             Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  TextButton.icon(
-                    label: const Text('Flip Board'),
-                    icon: const Icon(Icons.swap_vert),
-                    onPressed: _flipBoard,
-                  ),
-                  TextButton.icon(
-                    label: const Text('Resign'),
-                    icon: const Icon(Icons.flag),
-                    onPressed: _resign,
-                  ),
-                  TextButton.icon(
-                    onPressed: () =>
-                        _copyToClipBoard(widget.game.game!.pgn(), 'PGN Copied'),
-                    label: const Text('PGN'),
-                    icon: const Icon(Icons.description),
-                  ),
-                ],
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                TextButton.icon(
+                  label: const Text('Flip Board'),
+                  icon: const Icon(Icons.swap_vert),
+                  onPressed: _flipBoard,
+                ),
+                TextButton.icon(
+                  label: const Text('Resign'),
+                  icon: const Icon(Icons.flag),
+                  onPressed: _resign,
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      _copyToClipBoard(widget.game.game!.pgn(), 'PGN Copied'),
+                  label: const Text('PGN'),
+                  icon: const Icon(Icons.description),
+                ),
+              ],
+            ),
+            Container(
+              color: widget.theme.lightSquare.withValues(alpha: 0.5),
+              child: SelectableText(
+                state.board.fen(state.size),
+                textAlign: TextAlign.center,
+                minLines: 2,
               ),
-              Container(
-                color: widget.theme.lightSquare.withValues(alpha: 0.5),
-                child: SelectableText(
-                  state.board.fen(state.size),
-                  textAlign: TextAlign.center,
-                  minLines: 2,
+            ),
+            if (state.result != null)
+              Text(
+                state.result!.readable,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: widget.theme.darkSquare,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              if (state.result != null)
-                Text(
-                  state.result!.readable,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: widget.theme.darkSquare,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-            ],
-          );
+          ],
+        );
       },
     );
   }
@@ -203,8 +218,9 @@ class _GamePageState extends State<GamePage> {
         selectedPiece: canTap ? _selectedHandPiece : null,
         onTap: canTap
             ? (symbol) => setState(
-                () => _selectedHandPiece =
-                    _selectedHandPiece == symbol ? null : symbol,
+                () => _selectedHandPiece = _selectedHandPiece == symbol
+                    ? null
+                    : symbol,
               )
             : null,
       ),

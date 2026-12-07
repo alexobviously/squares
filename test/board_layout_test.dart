@@ -651,22 +651,59 @@ void main() {
   });
 
   group('PieceSelector customisation', () {
-    testWidgets('clamps horizontal selector to board edges and supports builders', (
-      tester,
-    ) async {
-      const data = PieceSelectorData(
-        square: 7, // h8 (top-right corner on 400x400 board)
-        startLight: false,
-        pieces: ['Q', 'R', 'B', 'N'],
-      );
-      int? selected;
+    testWidgets(
+      'clamps horizontal selector to board edges and supports builders',
+      (
+        tester,
+      ) async {
+        const data = PieceSelectorData(
+          square: 7, // h8 (top-right corner on 400x400 board)
+          startLight: false,
+          pieces: ['Q', 'R', 'B', 'N'],
+        );
+        int? selected;
 
-      // Horizontal selector anchored at top-right corner must clamp inside 400px width.
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: .ltr,
-          child: Align(
-            alignment: .topLeft,
+        // Horizontal selector anchored at top-right corner must clamp inside 400px width.
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: 400,
+                height: 400,
+                child: Stack(
+                  children: [
+                    PositionedPieceSelector(
+                      data: data,
+                      boardState: BoardState(board: List.filled(64, '')),
+                      boardSize: .standard,
+                      theme: .blueGrey,
+                      pieceSet: PieceSet.letters(),
+                      squareSize: 50,
+                      config: const PieceSelectorConfig(
+                        direction: .horizontal,
+                        anchor: .square,
+                      ),
+                      onTap: (i) => selected = i,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final rect = tester.getRect(find.byType(PieceSelector));
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(400));
+        expect(rect.width, 200);
+        expect(rect.height, 50);
+
+        // Custom builder receives pieces and onSelect callback.
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
             child: SizedBox(
               width: 400,
               height: 400,
@@ -679,9 +716,13 @@ void main() {
                     theme: .blueGrey,
                     pieceSet: PieceSet.letters(),
                     squareSize: 50,
-                    config: const PieceSelectorConfig(
-                      direction: .horizontal,
-                      anchor: .square,
+                    config: PieceSelectorConfig(
+                      anchor: .center,
+                      builder: (_, _, pieces, _, onSelect) => GestureDetector(
+                        key: const ValueKey('custom-selector'),
+                        onTap: () => onSelect(2),
+                        child: Row(mainAxisSize: .min, children: pieces),
+                      ),
                     ),
                     onTap: (i) => selected = i,
                   ),
@@ -689,49 +730,56 @@ void main() {
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      final rect = tester.getRect(find.byType(PieceSelector));
-      expect(rect.left, greaterThanOrEqualTo(0));
-      expect(rect.right, lessThanOrEqualTo(400));
-      expect(rect.width, 200);
-      expect(rect.height, 50);
+        await tester.tap(find.byKey(const ValueKey('custom-selector')));
+        expect(selected, 2);
+      },
+    );
+  });
 
-      // Custom builder receives pieces and onSelect callback.
+  group('RegionOverlay', () {
+    testWidgets('mounts custom squareBuilder only for squares inside region', (
+      tester,
+    ) async {
+      // 2x2 centre hill (d4, e4, d5, e5): files 3..4, ranks 3..4.
+      final hill = BoardRegion.lrbt(3, 4, 3, 4);
+      final builtSquares = <int>[];
+
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: SizedBox(
-            width: 400,
-            height: 400,
-            child: Stack(
-              children: [
-                PositionedPieceSelector(
-                  data: data,
-                  boardState: BoardState(board: List.filled(64, '')),
-                  boardSize: .standard,
-                  theme: .blueGrey,
+          child: Overlay.wrap(
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: 400,
+                height: 400,
+                child: BoardWidget(
+                  state: BoardState(board: List.filled(64, '')),
                   pieceSet: PieceSet.letters(),
-                  squareSize: 50,
-                  config: PieceSelectorConfig(
-                    anchor: .center,
-                    builder: (_, _, pieces, _, onSelect) => GestureDetector(
-                      key: const ValueKey('custom-selector'),
-                      onTap: () => onSelect(2),
-                      child: Row(mainAxisSize: .min, children: pieces),
+                  underlays: [
+                    RegionOverlay(
+                      region: hill,
+                      fillColor: const Color(0x44FFAA00),
+                      borderColor: const Color(0xFFFFAA00),
+                      squareBuilder: (_, sq, _) {
+                        builtSquares.add(sq);
+                        return SizedBox.expand(key: ValueKey('hill-$sq'));
+                      },
                     ),
-                  ),
-                  onTap: (i) => selected = i,
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       );
 
-      await tester.tap(find.byKey(const ValueKey('custom-selector')));
-      expect(selected, 2);
+      expect(builtSquares, hasLength(4));
+      for (final sq in builtSquares) {
+        expect(find.byKey(ValueKey('hill-$sq')), findsOneWidget);
+      }
     });
   });
 }

@@ -8,6 +8,7 @@
 - Replaced single-move MoveAnimation with an extensible multi-piece PieceAnimation system (SlideAnimation, DropAnimation, FadeOutAnimation, shattering ExplodeAnimation, CustomPieceAnimation), automatic Bishop animations for castling/en passant/drops/Atomic explosions (with animationBuilder / animations overrides on squaresState), and diff-based transitions via PieceAnimation.diff, BoardState.animatedFrom, and animateDiff.
 - Added `PieceSelectorConfig` (supporting a variety of customisation options including full `builder` param), edge clamping in `PositionedPieceSelector`, `BoardController.onRequestPieceSelection` for custom modal/dialog pickers, and forwarded `markerTheme` to `PositionedPieceSelector` (fix) (#11).
 - Clicking to drop from `HandWidget` now works (still requires a little polish but ok for now).
+- Added `RegionOverlay` for rendering Bishop `Region`s (such as King of the Hill zones, Legan promotion zones, and Xiangqi palaces) with a single-`CustomPaint` fill + outer-perimeter border or a custom `squareBuilder`, plus `BoardController.onSelectionChanged` for conditional overlays. Will consider some built in defaults in a following version.
 - Added tests lol
 
 
