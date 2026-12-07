@@ -36,6 +36,7 @@ class _GameCreatorState extends State<GameCreator> {
     bishop.CommonVariants.antichess(),
     bishop.MiscVariants.legan(),
     bishop.OtherGames.joust(),
+    bishop.ShapeVariants.troitzky(),
   ];
 
   List<DropdownMenuItem<int>> get _variantDropdownItems {
