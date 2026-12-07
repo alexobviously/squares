@@ -43,6 +43,11 @@ class const HandWidget({
   /// Alignment of piece widgets in the main row.
   final MainAxisAlignment mainAxisAlignment = .start,
 
+  /// The piece symbol currently selected in this hand (e.g. for tap-to-drop).
+  /// When non-null and matching an available piece, that tile is highlighted
+  /// with [theme.selected].
+  final String? selectedPiece,
+
   /// Called when the piece is tapped.
   final void Function(String)? onTap,
 
@@ -115,13 +120,18 @@ class const HandWidget({
             width: squareSize,
             height: squareSize,
           );
+
+    if (selectedPiece != null && selectedPiece == symbol && count > 0) {
+      piece = ColoredBox(color: theme.selected, child: piece);
+    }
+
     return PieceWidget(
       draggable: count > 0,
       move: PartialMove(
         from: Squares.hand,
         piece: symbol,
       ),
-      onTap: () => onTap?.call(symbol),
+      onTap: onTap != null && count > 0 ? () => onTap!(symbol) : null,
       onDragStarted: () => onDragStarted?.call(symbol),
       onDragCancelled: () => onDragCancelled?.call(symbol),
       onDragEnd: (details) => onDragEnd?.call(symbol, details),

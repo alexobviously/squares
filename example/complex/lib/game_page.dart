@@ -19,14 +19,18 @@ class const GamePage({
 }
 
 class _GamePageState extends State<GamePage> {
+  String? _selectedHandPiece;
+
   void _flipBoard() => widget.game.flipBoard();
   void _resign() => widget.game.resign();
 
   void _onMove(Move move) {
+    setState(() => _selectedHandPiece = null);
     widget.game.makeMove(move);
   }
 
   void _onPremove(Move move) {
+    setState(() => _selectedHandPiece = null);
     widget.game.makeMove(move);
   }
 
@@ -64,6 +68,9 @@ class _GamePageState extends State<GamePage> {
                       onMove: _onMove,
                       onPremove: _onPremove,
                       moves: state.moves,
+                      selectedHandPiece: _selectedHandPiece,
+                      onClearHandSelection: () =>
+                          setState(() => _selectedHandPiece = null),
                       draggable: true,
                       dragFeedbackSize: kIsWeb ? 1.5 : 2.0,
                       dragFeedbackOffset: kIsWeb
@@ -154,6 +161,10 @@ class _GamePageState extends State<GamePage> {
               builder: (context, constraints) {
                 double width = constraints.maxWidth;
                 double squareSize = width / state.size.h;
+                final activePlayer = state.board.playerForState(state.state);
+                final canTap =
+                    player == activePlayer &&
+                    (state.state == .ourTurn || state.state == .theirTurn);
                 return HandWidget(
                   theme: widget.theme,
                   pieceSet: widget.pieceSet,
@@ -163,6 +174,13 @@ class _GamePageState extends State<GamePage> {
                       .toList(),
                   squareSize: squareSize,
                   badgeStyle: const BadgeStyle(badgeColor: Colors.blue),
+                  selectedPiece: canTap ? _selectedHandPiece : null,
+                  onTap: canTap
+                      ? (symbol) => setState(
+                          () => _selectedHandPiece =
+                              _selectedHandPiece == symbol ? null : symbol,
+                        )
+                      : null,
                 );
               },
             );

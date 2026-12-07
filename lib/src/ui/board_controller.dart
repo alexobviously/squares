@@ -119,6 +119,15 @@ class BoardController({
     void Function(int? index) onSelect,
   )?
   onRequestPieceSelection,
+
+  /// The piece symbol currently selected in a [HandWidget] for tap-to-drop.
+  /// When non-null, legal drop squares for this piece are highlighted as
+  /// markers, and tapping a legal square drops the piece there.
+  final String? selectedHandPiece,
+
+  /// Called when [selectedHandPiece] should be cleared (after a drop completes,
+  /// or when the user taps a non-drop square).
+  final VoidCallback? onClearHandSelection,
 }) extends StatefulWidget {
   static final BuiltVariant _defaultVariant = BuiltVariant.fromData(
     Variant.standard(),
@@ -176,6 +185,12 @@ class _BoardControllerState extends State<BoardController> {
 
   @override
   void didUpdateWidget(covariant BoardController oldWidget) {
+    if (widget.selectedHandPiece != null &&
+        widget.selectedHandPiece != oldWidget.selectedHandPiece) {
+      selection = null;
+      dests = [];
+      pieceSelectors = [];
+    }
     if (oldWidget.state != widget.state) {
       _onNewBoardState(oldWidget.state);
     }
@@ -187,6 +202,15 @@ class _BoardControllerState extends State<BoardController> {
     final premovePromo = premove?.promoSymbol(variant);
     final premoveDrop = premove?.dropSymbol(variant);
     final premoveDropSq = premove?.denseDropSquare(variant);
+
+    final List<int> markers =
+        widget.selectedHandPiece != null &&
+            (widget.playState == .ourTurn || widget.playState == .theirTurn)
+        ? widget.drops
+              .withPieceSymbol(widget.selectedHandPiece, variant)
+              .map((m) => m.denseTo(variant))
+              .toList()
+        : dests.map((e) => e.denseTo(variant)).toList();
 
     return BoardWidget(
       state: widget.state,
@@ -208,7 +232,7 @@ class _BoardControllerState extends State<BoardController> {
       target: target,
       pieceSelectors: pieceSelectors,
       pieceSelectorConfig: widget.pieceSelectorConfig,
-      markers: dests.map((e) => e.denseTo(variant)).toList(),
+      markers: markers,
       onTap: _onTap,
       acceptDrag: _acceptDrag,
       validateDrag: _validateDrag,
@@ -354,6 +378,17 @@ class _BoardControllerState extends State<BoardController> {
     void Function(Move)? onMove, [
     bool isPremove = false,
   ]) {
+    if (widget.selectedHandPiece != null) {
+      final dropMoves = widget.drops
+          .toDense(square, variant)
+          .withPieceSymbol(widget.selectedHandPiece, variant);
+      widget.onClearHandSelection?.call();
+      if (dropMoves.isNotEmpty) {
+        onMove?.call(dropMoves.first);
+        return;
+      }
+      return _setSelection(square);
+    }
     if (selection == null) {
       return _setSelection(square);
     }

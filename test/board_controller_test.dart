@@ -289,6 +289,83 @@ void main() {
       },
     );
 
+    testWidgets('tap-to-drop from HandWidget highlights and drops piece', (
+      tester,
+    ) async {
+      final game = Game(
+        variant: CommonVariants.crazyhouse(),
+        fen: '4k3/8/8/8/8/8/8/4K3[N] w - - 0 1',
+      );
+      String? selectedHand;
+      Move? played;
+
+      Widget buildApp(StateSetter setState) => Directionality(
+        textDirection: .ltr,
+        child: Overlay.wrap(
+          child: Align(
+            alignment: .topLeft,
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                SizedBox(
+                  width: _boardPx,
+                  height: _boardPx,
+                  child: BoardController(
+                    state: game.boardState(.white),
+                    playState: .ourTurn,
+                    variant: game.variant,
+                    pieceSet: pieceSet,
+                    moves: game.generateLegalMoves(),
+                    selectedHandPiece: selectedHand,
+                    onClearHandSelection: () =>
+                        setState(() => selectedHand = null),
+                    onMove: (m) => played = m,
+                  ),
+                ),
+                HandWidget(
+                  squareSize: _boardPx / 8,
+                  pieceSet: pieceSet,
+                  pieces: const ['N'],
+                  selectedPiece: selectedHand,
+                  onTap: (symbol) => setState(
+                    () => selectedHand = selectedHand == symbol ? null : symbol,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        StatefulBuilder(builder: (_, ss) => buildApp(ss)),
+      );
+
+      // Tap Knight in hand -> selects it and highlights hand tile.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(HandWidget),
+          matching: find.byType(PieceWidget),
+        ),
+      );
+      await tester.pump();
+      expect(selectedHand, 'N');
+      expect(
+        find.descendant(
+          of: find.byType(HandWidget),
+          matching: find.byType(ColoredBox),
+        ),
+        findsOneWidget,
+      );
+
+      // Tap e4 on the board -> executes knight drop and clears hand selection.
+      await tester.tapAt(_squareCenter('e4'));
+      await tester.pump();
+      expect(played, isNotNull);
+      expect(game.toAlgebraic(played!), 'n@e4');
+      expect(selectedHand, isNull);
+    });
+
     testWidgets(
       'premove survives orientation flip and resolves to a legal move on ourTurn',
       (tester) async {

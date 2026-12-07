@@ -7,6 +7,7 @@
 - Replaced per-square `DragTarget` and `GestureDetector` grids with a single board-level `DragTarget` and pointer-down `Listener`, plus a configurable `dragStartDistance` threshold (default `4.0` px) on `PieceWidget` to prevent tap-to-select from flashing drag feedback.
 - Replaced single-move MoveAnimation with an extensible multi-piece PieceAnimation system (SlideAnimation, DropAnimation, FadeOutAnimation, shattering ExplodeAnimation, CustomPieceAnimation), automatic Bishop animations for castling/en passant/drops/Atomic explosions (with animationBuilder / animations overrides on squaresState), and diff-based transitions via PieceAnimation.diff, BoardState.animatedFrom, and animateDiff.
 - Added `PieceSelectorConfig` (supporting a variety of customisation options including full `builder` param), edge clamping in `PositionedPieceSelector`, `BoardController.onRequestPieceSelection` for custom modal/dialog pickers, and forwarded `markerTheme` to `PositionedPieceSelector` (fix) (#11).
+- Clicking to drop from `HandWidget` now works (still requires a little polish but ok for now).
 - Added tests lol
 
 
